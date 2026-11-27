@@ -1,0 +1,1376 @@
+/* ================================================================ */
+/* Base tile                                                        */
+/* ================================================================ */
+.wrap {
+  margin-top: 1.25rem;
+}
+
+.tile {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #0b1216;
+  color: #e6f0f4;
+  isolation: isolate;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.light {
+  background: #f3f8fa;
+  color: #111;
+  box-shadow: inset 0 0 0 1px rgba(17, 17, 17, 0.08);
+}
+
+.svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.abs {
+  position: absolute;
+  display: block;
+  height: auto;
+}
+
+.card {
+  border-radius: 6px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(17, 17, 17, 0.12);
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.gridBg {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(17, 17, 17, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(17, 17, 17, 0.055) 1px, transparent 1px);
+  background-size: 6.25% 10%;
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 58%, rgba(0, 0, 0, 0.42) 100%);
+}
+
+.vignetteStrong {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 40%, rgba(0, 12, 4, 0.7) 100%);
+}
+
+.scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.2) 0 1px, transparent 1px 3px);
+  mix-blend-mode: multiply;
+}
+
+.sweep {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 24%;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, rgba(125, 255, 170, 0.2), transparent);
+  animation: sweepY 3.8s linear infinite;
+}
+
+.bracket {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.7);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+/* ---- tags ---- */
+.tag {
+  position: absolute;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 7px;
+  border-radius: 5px;
+  font: 600 9.5px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #e6f0f4;
+  background: rgba(7, 13, 17, 0.68);
+  backdrop-filter: blur(4px);
+}
+
+.light .tag {
+  color: #111;
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.07);
+}
+
+.tl { top: 8px; left: 8px; }
+.tr { top: 8px; right: 8px; }
+.bl { bottom: 8px; left: 8px; }
+.br { bottom: 8px; right: 8px; }
+
+.stack {
+  display: grid;
+}
+
+.stack > * {
+  grid-area: 1 / 1;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ff4d3d;
+  animation: blink 1.3s ease-in-out infinite;
+}
+
+.ok { color: #3ddc84; }
+.warn { color: #ff9a3d; }
+.acc { color: #5fd0f2; }
+.hot { color: #ff9a3d; }
+.dim { color: rgba(255, 255, 255, 0.5); }
+
+.light .ok { color: var(--color-india-green); }
+.light .acc { color: var(--color-ocean); }
+.light .warn,
+.light .hot { color: #d9650f; }
+
+/* ---- shared strokes ---- */
+.hudWhite {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.88);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+.flow {
+  stroke-dasharray: 4 5;
+  animation: flow 1s linear infinite;
+}
+
+.wire {
+  fill: none;
+  stroke: #5fd0f2;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-dasharray: 4 5;
+  animation: flow 1s linear infinite;
+}
+
+.multiply {
+  mix-blend-mode: multiply;
+}
+
+/* ================================================================ */
+/* ISR                                                              */
+/* ================================================================ */
+.wipeClip {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 0 24%);
+  animation: wipeClip 6s ease-in-out infinite alternate;
+}
+
+.wipeBar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 24%;
+  width: 0;
+  z-index: 2;
+  animation: wipeBar 6s ease-in-out infinite alternate;
+}
+
+.wipeBar::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -0.75px;
+  width: 1.5px;
+  background: #fff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+}
+
+.wipeBar span {
+  position: absolute;
+  top: 50%;
+  left: -11px;
+  width: 22px;
+  height: 22px;
+  margin-top: -11px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.wipeBar span::before,
+.wipeBar span::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 0;
+  height: 0;
+  margin-top: -3.5px;
+  border: 3.5px solid transparent;
+}
+
+.wipeBar span::before {
+  left: 3px;
+  border-right-color: #111;
+}
+
+.wipeBar span::after {
+  right: 3px;
+  border-left-color: #111;
+}
+
+.trackBox {
+  animation: blink 2.4s ease-in-out infinite;
+}
+
+/* ---- tactical map ---- */
+.mapGrid {
+  stroke: rgba(95, 208, 242, 0.07);
+  stroke-width: 0.6;
+}
+
+.contour {
+  fill: none;
+  stroke: rgba(95, 208, 242, 0.2);
+  stroke-width: 0.7;
+}
+
+.range {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.13);
+  stroke-width: 0.7;
+  stroke-dasharray: 2 3;
+}
+
+.mapText {
+  font: 600 6.5px ui-monospace, Menlo, Consolas, monospace;
+  fill: rgba(255, 255, 255, 0.42);
+}
+
+.routePlan {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.28);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.wp {
+  fill: #0b171c;
+  stroke: rgba(255, 255, 255, 0.6);
+  stroke-width: 1;
+}
+
+.trail {
+  fill: none;
+  stroke: #5fd0f2;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rtl {
+  stroke: #ff9a4d;
+  stroke-width: 1.4;
+  stroke-dasharray: 4 5;
+  animation: flow 1s linear infinite;
+}
+
+.pad {
+  fill: rgba(61, 220, 132, 0.12);
+  stroke: #3ddc84;
+  stroke-width: 1;
+}
+
+.padText {
+  font: 700 8px ui-monospace, Menlo, Consolas, monospace;
+  fill: #3ddc84;
+}
+
+.droneHalo {
+  fill: rgba(95, 208, 242, 0.14);
+}
+
+.droneArm {
+  stroke: #e8f1f5;
+  stroke-width: 1.2;
+}
+
+.droneRotor {
+  fill: rgba(232, 241, 245, 0.16);
+  stroke: #e8f1f5;
+  stroke-width: 0.7;
+}
+
+.droneBody {
+  fill: #ff9a3d;
+  stroke: #fff;
+  stroke-width: 0.6;
+}
+
+.bar4 {
+  fill: #e8f1f5;
+  transition: opacity 0.2s;
+}
+
+.alertFlash {
+  position: absolute;
+  z-index: 3;
+  top: 34px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 10px;
+  border-radius: 5px;
+  background: rgba(255, 96, 40, 0.94);
+  color: #fff;
+  font: 700 9.5px/1 ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+/* ================================================================ */
+/* Drive-by-Wire                                                    */
+/* ================================================================ */
+.linkLine {
+  fill: none;
+  stroke: var(--color-ocean);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.linkDot {
+  fill: #fff;
+  stroke: var(--color-ocean);
+  stroke-width: 1.4;
+}
+
+.readouts {
+  position: absolute;
+  z-index: 3;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  gap: 6px;
+}
+
+.readouts span {
+  flex: 1;
+  padding: 5px 7px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.08);
+  font: 600 8.5px/1.2 ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: 0.05em;
+  color: #6a6a6a;
+  white-space: nowrap;
+}
+
+.readouts b {
+  margin-left: 3px;
+  font: 700 12px ui-monospace, Menlo, Consolas, monospace;
+  color: #111;
+}
+
+.readouts em {
+  font-style: normal;
+  font-size: 8px;
+  color: #888;
+}
+
+.planned {
+  fill: none;
+  stroke: rgba(17, 17, 17, 0.26);
+  stroke-width: 1.3;
+  stroke-dasharray: 3 3;
+}
+
+.driven {
+  fill: none;
+  stroke: var(--color-ocean);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.obstacle {
+  fill: rgba(217, 101, 15, 0.55);
+  stroke: #d9650f;
+  stroke-width: 1;
+}
+
+.obstacleHalo {
+  fill: none;
+  stroke: rgba(217, 101, 15, 0.45);
+  stroke-width: 0.8;
+  stroke-dasharray: 2 2;
+}
+
+.wpTodo {
+  fill: #fff;
+  stroke: rgba(17, 17, 17, 0.5);
+  stroke-width: 1.2;
+}
+
+.wpDone {
+  fill: var(--color-ocean);
+  stroke: #fff;
+  stroke-width: 1.2;
+}
+
+.lidar {
+  fill: rgba(8, 126, 164, 0.14);
+  stroke: rgba(8, 126, 164, 0.5);
+  stroke-width: 0.7;
+}
+
+.bracketLine {
+  fill: none;
+  stroke: rgba(17, 17, 17, 0.35);
+  stroke-width: 1.2;
+}
+
+.leaderHot {
+  fill: none;
+  stroke: var(--color-saffron);
+  stroke-width: 1.4;
+}
+
+.draw {
+  stroke-dasharray: 1;
+  animation: draw 3.4s ease-in-out infinite;
+}
+
+.ping {
+  fill: none;
+  stroke: var(--color-saffron);
+  stroke-width: 1.2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ping 2s ease-out infinite;
+}
+
+.pingDot {
+  fill: var(--color-saffron);
+}
+
+.list {
+  position: absolute;
+  z-index: 2;
+  left: 3.1%;
+  top: 19%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 600 8px/1.7 ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: 0.02em;
+  color: #333;
+}
+
+.list p {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.list i {
+  font-style: normal;
+  color: var(--color-ocean);
+}
+
+/* ================================================================ */
+/* Health monitoring                                                */
+/* ================================================================ */
+.gaugeRed {
+  fill: none;
+  stroke: #e5483a;
+  stroke-width: 4;
+  opacity: 0.9;
+}
+
+.gaugeGreen {
+  fill: none;
+  stroke: #2fb36b;
+  stroke-width: 4;
+  opacity: 0.9;
+}
+
+.tickMinor {
+  stroke: rgba(255, 255, 255, 0.35);
+  stroke-width: 0.6;
+}
+
+.tickMajor {
+  stroke: #e8f1f5;
+  stroke-width: 1.2;
+}
+
+.gaugeNum {
+  font: 600 8px ui-sans-serif, system-ui, sans-serif;
+  fill: #e8f1f5;
+}
+
+.gaugeLabel {
+  font: 700 6.5px ui-monospace, Menlo, Consolas, monospace;
+  fill: rgba(255, 255, 255, 0.65);
+  letter-spacing: 0.1em;
+}
+
+.gaugeUnit {
+  font: 600 6px ui-monospace, Menlo, Consolas, monospace;
+  fill: rgba(255, 255, 255, 0.4);
+}
+
+.needleHand {
+  fill: #ff6a3d;
+}
+
+.signalLine {
+  fill: none;
+  stroke: #5fd0f2;
+  stroke-width: 1.6;
+}
+
+.signalHead {
+  fill: none;
+  stroke: #5fd0f2;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.panel {
+  fill: rgba(255, 255, 255, 0.04);
+  stroke: rgba(255, 255, 255, 0.18);
+  stroke-width: 1;
+}
+
+.panelLabel {
+  font: 700 6.8px ui-monospace, Menlo, Consolas, monospace;
+  fill: rgba(255, 255, 255, 0.55);
+  letter-spacing: 0.08em;
+}
+
+.meterFill {
+  fill: #5fd0f2;
+}
+
+.panelUnit {
+  font: 600 8px ui-monospace, Menlo, Consolas, monospace;
+  fill: rgba(255, 255, 255, 0.5);
+}
+
+.spark {
+  fill: none;
+  stroke: #5fd0f2;
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+}
+
+.panelFoot {
+  font: 600 6.2px ui-monospace, Menlo, Consolas, monospace;
+  fill: rgba(255, 255, 255, 0.42);
+  letter-spacing: 0.06em;
+}
+
+.okDot {
+  fill: #3ddc84;
+}
+
+.panelOk {
+  font: 700 7px ui-monospace, Menlo, Consolas, monospace;
+  fill: #3ddc84;
+  letter-spacing: 0.08em;
+}
+
+.bigRead {
+  position: absolute;
+  left: 58.4%;
+  top: 33%;
+  z-index: 2;
+}
+
+.bigRead i {
+  font: 700 30px/1 ui-monospace, Menlo, Consolas, monospace;
+  font-style: normal;
+  color: #fff;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- threshold alert ---- */
+.chartGrid {
+  stroke: rgba(255, 255, 255, 0.07);
+  stroke-width: 0.6;
+}
+
+.limitLine {
+  stroke: #ff9a4d;
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.limitText {
+  font: 600 6.5px ui-monospace, Menlo, Consolas, monospace;
+  fill: #ff9a4d;
+  letter-spacing: 0.06em;
+}
+
+.chartLine {
+  fill: none;
+  stroke: #5fd0f2;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.chartHot {
+  fill: none;
+  stroke: #ff5a3d;
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+
+.headOk {
+  fill: #5fd0f2;
+  stroke: #08141a;
+  stroke-width: 1;
+}
+
+.headHot {
+  fill: #ff5a3d;
+  stroke: #08141a;
+  stroke-width: 1;
+}
+
+.hotText {
+  color: #ff7a4d;
+}
+
+.chartHead {
+  position: absolute;
+  z-index: 2;
+  left: 12px;
+  right: 12px;
+  top: 11px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font: 700 9px ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.chartHead b {
+  font: 700 20px/1 ui-monospace, Menlo, Consolas, monospace;
+  color: #fff;
+}
+
+.chartHead em {
+  font-style: normal;
+}
+
+.toast {
+  position: absolute;
+  z-index: 3;
+  left: 12px;
+  right: 12px;
+  top: 42px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgba(255, 90, 61, 0.96);
+  color: #fff;
+  font: 700 9.5px/1.1 ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: 0.05em;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 0.25s, transform 0.25s;
+}
+
+.toastOn {
+  opacity: 1;
+  transform: none;
+}
+
+.dest {
+  position: absolute;
+  z-index: 3;
+  left: 12px;
+  bottom: 8px;
+  display: flex;
+  gap: 6px;
+}
+
+.chip {
+  padding: 4px 7px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.35);
+  font: 700 9px/1 ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: 0.06em;
+  transition: all 0.25s;
+}
+
+.chipOn {
+  color: #3ddc84;
+  border-color: rgba(61, 220, 132, 0.6);
+  background: rgba(61, 220, 132, 0.12);
+}
+
+/* ---- socket tap ---- */
+.sockTitle {
+  font: 700 6.5px ui-monospace, Menlo, Consolas, monospace;
+  fill: rgba(255, 255, 255, 0.5);
+  letter-spacing: 0.1em;
+}
+
+.shell {
+  fill: #141d22;
+  stroke: rgba(255, 255, 255, 0.28);
+  stroke-width: 1.2;
+}
+
+.keyway {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.28);
+  stroke-width: 1.2;
+}
+
+.pin {
+  fill: #0a0f12;
+  stroke: rgba(255, 255, 255, 0.2);
+  stroke-width: 0.8;
+}
+
+.pinHot {
+  fill: #ff9a3d;
+  stroke: #fff;
+  stroke-width: 0.8;
+}
+
+.junction {
+  fill: #5fd0f2;
+}
+
+.tapLabel {
+  font: 700 7.2px ui-monospace, Menlo, Consolas, monospace;
+  fill: #e8f1f5;
+  letter-spacing: 0.05em;
+}
+
+.tapSub {
+  font: 500 6.2px ui-monospace, Menlo, Consolas, monospace;
+  fill: rgba(255, 255, 255, 0.5);
+}
+
+.monitor {
+  fill: rgba(255, 255, 255, 0.04);
+  stroke: rgba(255, 255, 255, 0.18);
+}
+
+/* ================================================================ */
+/* 360° awareness                                                   */
+/* ================================================================ */
+.detect {
+  opacity: 0;
+  animation: detect 8s ease-in-out infinite;
+}
+
+.detectA {
+  animation-delay: 0.6s;
+}
+
+.detectB {
+  animation-delay: 1.3s;
+}
+
+.detBox {
+  fill: rgba(125, 255, 159, 0.06);
+  stroke: #7dff9f;
+  stroke-width: 1.2;
+}
+
+.detLabelBg {
+  fill: #7dff9f;
+}
+
+.detLabel {
+  font: 700 6.4px ui-monospace, Menlo, Consolas, monospace;
+  fill: #06210f;
+  letter-spacing: 0.04em;
+}
+
+.node {
+  fill: rgba(255, 255, 255, 0.05);
+  stroke: rgba(255, 255, 255, 0.25);
+  stroke-width: 1;
+}
+
+.nodeText {
+  font: 700 6.6px ui-monospace, Menlo, Consolas, monospace;
+  fill: #e8f1f5;
+  letter-spacing: 0.05em;
+}
+
+.core {
+  fill: rgba(95, 208, 242, 0.1);
+  stroke: #5fd0f2;
+  stroke-width: 1.4;
+}
+
+.pinLine {
+  stroke: #5fd0f2;
+  stroke-width: 1.2;
+}
+
+.coreTitle {
+  font: 800 9px ui-monospace, Menlo, Consolas, monospace;
+  fill: #fff;
+  letter-spacing: 0.1em;
+}
+
+.coreSub {
+  font: 600 6px ui-monospace, Menlo, Consolas, monospace;
+  fill: rgba(255, 255, 255, 0.55);
+  letter-spacing: 0.04em;
+}
+
+.cutLine {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.28);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 3;
+}
+
+.cutLabel {
+  font: 700 6px ui-monospace, Menlo, Consolas, monospace;
+  fill: rgba(255, 255, 255, 0.42);
+  letter-spacing: 0.1em;
+}
+
+.jam {
+  animation: blink 1s ease-in-out infinite;
+}
+
+.cutX {
+  stroke: #ff9a4d;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.coneWide {
+  fill: rgba(8, 126, 164, 0.14);
+  stroke: rgba(8, 126, 164, 0.5);
+  stroke-width: 0.8;
+}
+
+.coneFlir {
+  fill: rgba(232, 119, 34, 0.16);
+  stroke: rgba(232, 119, 34, 0.6);
+  stroke-width: 0.8;
+}
+
+.ptz {
+  fill: none;
+  stroke: rgba(27, 107, 58, 0.75);
+  stroke-width: 1.1;
+  stroke-dasharray: 3 3;
+  animation: flow 2s linear infinite;
+}
+
+.lidarRing {
+  fill: none;
+  stroke: rgba(17, 17, 17, 0.4);
+  stroke-width: 0.9;
+}
+
+.sensorDot {
+  fill: #111;
+}
+
+.aiLayer {
+  animation: aiLayer 8s ease-in-out infinite;
+}
+
+.threat {
+  fill: #d9480f;
+  stroke: #fff;
+  stroke-width: 0.8;
+}
+
+.threatText {
+  font: 700 6.5px ui-monospace, Menlo, Consolas, monospace;
+  fill: #d9480f;
+}
+
+.aiOn {
+  animation: aiOn 8s ease-in-out infinite;
+}
+
+.aiOff {
+  color: #d9650f;
+  animation: aiOff 8s ease-in-out infinite;
+}
+
+.swatchWide,
+.swatchFlir,
+.swatchPtz {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+.swatchWide { background: rgba(8, 126, 164, 0.6); }
+.swatchFlir { background: rgba(232, 119, 34, 0.7); }
+.swatchPtz { border: 1.5px dashed rgba(27, 107, 58, 0.9); }
+
+/* ================================================================ */
+/* NSVT                                                             */
+/* ================================================================ */
+.scopeRing {
+  fill: none;
+  stroke: rgba(95, 208, 242, 0.18);
+  stroke-width: 0.7;
+}
+
+.scopeTick {
+  stroke: rgba(95, 208, 242, 0.45);
+  stroke-width: 0.8;
+}
+
+.scopeSweep {
+  stroke: rgba(61, 220, 132, 0.3);
+  stroke-width: 1;
+}
+
+.leadWedge {
+  fill: rgba(255, 154, 61, 0.22);
+  stroke: #ff9a3d;
+  stroke-width: 0.7;
+}
+
+.dTrail {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.42);
+  stroke-width: 1;
+  stroke-dasharray: 1 3;
+  stroke-linecap: round;
+}
+
+.losLine {
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+
+.aimLine {
+  stroke: #ff9a3d;
+  stroke-width: 1.5;
+}
+
+.hitRing {
+  fill: none;
+  stroke: #ff9a3d;
+  stroke-width: 1.2;
+}
+
+.hitCross {
+  fill: none;
+  stroke: #ff9a3d;
+  stroke-width: 1.2;
+}
+
+.dTarget {
+  fill: none;
+  stroke: #7dff9f;
+  stroke-width: 1.2;
+}
+
+.dMark {
+  fill: none;
+  stroke: #7dff9f;
+  stroke-width: 1;
+}
+
+.gunBase {
+  fill: #2a3a42;
+  stroke: #7a8c95;
+  stroke-width: 1;
+}
+
+.gunPivot {
+  fill: #9fb0b8;
+}
+
+.swLos,
+.swAim {
+  width: 12px;
+  height: 0;
+  display: inline-block;
+}
+
+.swLos { border-top: 1.5px dashed rgba(255, 255, 255, 0.75); }
+.swAim { border-top: 2px solid #ff9a3d; }
+
+/* ---- two-step authorisation ---- */
+.feed {
+  position: absolute;
+  left: 2.5%;
+  right: 2.5%;
+  top: 4%;
+  height: 59%;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.sky {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#6fa6cc, #bcd9e8 62%, #dfe8de);
+}
+
+.drift {
+  position: absolute;
+  left: 31%;
+  top: 17%;
+  width: 38%;
+  animation: drift 10s ease-in-out infinite alternate;
+}
+
+.drift img {
+  display: block;
+  width: 100%;
+  filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.28));
+}
+
+.feedBox {
+  position: absolute;
+  inset: -6% -3%;
+  border: 1.5px solid #3ddc84;
+  border-radius: 2px;
+  opacity: 0;
+  animation: boxIn 10s ease-in-out infinite;
+}
+
+.feedBox span {
+  position: absolute;
+  left: -1.5px;
+  top: -14px;
+  padding: 2px 5px;
+  background: #3ddc84;
+  color: #06210f;
+  font: 700 8px/1.2 ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.status {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  display: grid;
+}
+
+.status span {
+  grid-area: 1 / 1;
+  padding: 4px 7px;
+  border-radius: 5px;
+  font: 700 9px/1 ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: 0.08em;
+  opacity: 0;
+}
+
+.stAcq { background: #ff9a3d; color: #2a1600; animation: stAcq 10s infinite; }
+.stSlew { background: #5fd0f2; color: #00232e; animation: stSlew 10s infinite; }
+.stOn { background: #3ddc84; color: #06210f; animation: stOn 10s infinite; }
+
+.logged {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  padding: 4px 7px;
+  border-radius: 5px;
+  background: #3ddc84;
+  color: #06210f;
+  font: 700 9px/1 ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: 0.06em;
+  opacity: 0;
+  animation: logged 10s ease-in-out infinite;
+}
+
+.steps {
+  position: absolute;
+  left: 2.5%;
+  right: 2.5%;
+  bottom: 4%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.05);
+  font: 700 9px/1.25 ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: 0.05em;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.step i {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--color-ocean);
+  color: #fff;
+  font-style: normal;
+  font-size: 10px;
+}
+
+.step1 { animation: step1 10s ease-in-out infinite; }
+.step2 { animation: step2 10s ease-in-out infinite; }
+
+.pair {
+  display: grid;
+  margin-left: auto;
+  font-size: 8px;
+  text-align: right;
+}
+
+.pair span {
+  grid-area: 1 / 1;
+}
+
+.s1A { animation: s1A 10s infinite; }
+.s1B { color: #3ddc84; opacity: 0; animation: s1B 10s infinite; }
+.s2A { opacity: 0.6; animation: s2A 10s infinite; }
+.s2B { color: #ff9a3d; opacity: 0; animation: s2B 10s infinite; }
+
+/* ---- log ---- */
+.logHead,
+.logRow {
+  display: grid;
+  grid-template-columns: 46px 1fr 34px 58px 64px;
+  gap: 6px;
+  padding-inline: 12px;
+  font: 600 8px/1 ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.logHead {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 36px;
+  padding-block: 6px;
+  color: rgba(255, 255, 255, 0.4);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  letter-spacing: 0.08em;
+}
+
+.logBody {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 58px;
+}
+
+.logRow {
+  padding-block: 9px;
+  color: rgba(255, 255, 255, 0.86);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  animation: rowIn 7s ease-in-out infinite backwards;
+}
+
+/* ================================================================ */
+/* Motion                                                           */
+/* ================================================================ */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+@keyframes flow {
+  to { stroke-dashoffset: -18; }
+}
+
+@keyframes ping {
+  0% { transform: scale(0.55); opacity: 0.9; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+
+@keyframes draw {
+  0% { stroke-dashoffset: 1; opacity: 1; }
+  45%, 88% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+@keyframes sweepY {
+  from { top: -24%; }
+  to { top: 100%; }
+}
+
+@keyframes wipeClip {
+  from { clip-path: inset(0 0 0 24%); }
+  to { clip-path: inset(0 0 0 76%); }
+}
+
+@keyframes wipeBar {
+  from { left: 24%; }
+  to { left: 76%; }
+}
+
+@keyframes detect {
+  0% { opacity: 0; }
+  8%, 86% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes aiLayer {
+  0%, 6% { opacity: 0; }
+  12%, 48% { opacity: 1; }
+  54%, 100% { opacity: 0; }
+}
+
+@keyframes aiOn {
+  0%, 50% { opacity: 1; }
+  54%, 96% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes aiOff {
+  0%, 50% { opacity: 0; }
+  54%, 96% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes rowIn {
+  0% { opacity: 0; transform: translateY(6px); }
+  8%, 86% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: none; }
+}
+
+@keyframes drift {
+  from { transform: translate(-14%, 6%); }
+  to { transform: translate(14%, -4%); }
+}
+
+@keyframes boxIn {
+  0%, 8% { opacity: 0; }
+  14%, 94% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes stAcq {
+  0%, 16% { opacity: 1; }
+  18%, 100% { opacity: 0; }
+}
+
+@keyframes stSlew {
+  0%, 16% { opacity: 0; }
+  18%, 36% { opacity: 1; }
+  38%, 100% { opacity: 0; }
+}
+
+@keyframes stOn {
+  0%, 36% { opacity: 0; }
+  38%, 95% { opacity: 1; }
+  98%, 100% { opacity: 0; }
+}
+
+@keyframes logged {
+  0%, 80% { opacity: 0; transform: translateY(-4px); }
+  84%, 95% { opacity: 1; transform: none; }
+  98%, 100% { opacity: 0; }
+}
+
+@keyframes step1 {
+  0%, 44% { border-color: rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.05); }
+  48%, 95% { border-color: #3ddc84; background: rgba(61, 220, 132, 0.14); }
+  100% { border-color: rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.05); }
+}
+
+@keyframes step2 {
+  0%, 52% { opacity: 0.55; border-color: rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.05); }
+  56%, 72% { opacity: 1; border-color: #5fd0f2; background: rgba(95, 208, 242, 0.1); }
+  76%, 95% { opacity: 1; border-color: #ff9a3d; background: rgba(255, 154, 61, 0.2); }
+  100% { opacity: 0.55; border-color: rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.05); }
+}
+
+@keyframes s1A { 0%, 46% { opacity: 1; } 48%, 95% { opacity: 0; } 98%, 100% { opacity: 1; } }
+@keyframes s1B { 0%, 46% { opacity: 0; } 48%, 95% { opacity: 1; } 98%, 100% { opacity: 0; } }
+@keyframes s2A { 0%, 54% { opacity: 0.6; } 56%, 95% { opacity: 0; } 98%, 100% { opacity: 0.6; } }
+@keyframes s2B { 0%, 54% { opacity: 0; } 56%, 95% { opacity: 1; } 98%, 100% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .tile * {
+    animation: none !important;
+  }
+  .wipeClip { clip-path: inset(0 0 0 50%); }
+  .wipeBar { left: 50%; }
+  .detect,
+  .feedBox,
+  .aiLayer,
+  .aiOn,
+  .logRow,
+  .s1B,
+  .s2B,
+  .stOn,
+  .logged {
+    opacity: 1;
+  }
+  .s1A,
+  .s2A,
+  .aiOff {
+    opacity: 0;
+  }
+  .draw {
+    stroke-dashoffset: 0;
+  }
+}

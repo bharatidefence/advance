@@ -1,0 +1,82 @@
+.sheet {
+  border-top: 1px solid var(--color-line);
+}
+
+.group {
+  border-bottom: 1px solid var(--color-line);
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.4rem 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 2vw, 1.5rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  list-style: none;
+}
+
+.summary::-webkit-details-marker {
+  display: none;
+}
+
+.summary:focus-visible {
+  outline: 2px solid var(--color-ocean);
+  outline-offset: 4px;
+  border-radius: 0.25rem;
+}
+
+.chevron {
+  flex: none;
+  color: var(--color-muted);
+  transition: transform var(--duration-med) var(--ease-out);
+}
+
+.group[open] .chevron {
+  transform: rotate(180deg);
+}
+
+.scroller {
+  overflow-x: auto;
+  padding-bottom: 1.6rem;
+}
+
+.table {
+  width: 100%;
+  min-width: 36rem;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.table th {
+  padding: 0.7rem 1rem 0.7rem 0;
+  text-align: left;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.table td {
+  padding: 0.85rem 1rem 0.85rem 0;
+  vertical-align: top;
+  color: var(--color-muted);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.table td:first-child {
+  color: var(--color-ink);
+  font-weight: 560;
+  white-space: nowrap;
+}
+
+.table tr:last-child td {
+  border-bottom: 0;
+}

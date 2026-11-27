@@ -1,0 +1,172 @@
+import { useState, type FormEvent } from "react";
+import { ArrowUpRight } from "lucide-react";
+import { GlassSelect } from "../components/GlassSelect";
+import { Reveal } from "../components/Reveal";
+import { company } from "../data/content";
+import { modules } from "../data/modules";
+import styles from "./Closing.module.css";
+
+// Optional: set VITE_CONTACT_ENDPOINT to POST the form as JSON to a backend
+// or form service. Without it the form opens the visitor's email app with
+// the message pre-filled.
+const endpoint = import.meta.env.VITE_CONTACT_ENDPOINT as string | undefined;
+
+type Status = "idle" | "sending" | "sent" | "error";
+
+const interests = [
+  "Full SENTINEL kit",
+  ...modules.map((m) => m.name),
+  "Other",
+];
+
+function ContactForm() {
+  const [status, setStatus] = useState<Status>("idle");
+
+  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    if (data.website) return; // honeypot
+
+    if (!endpoint) {
+      const subject = `SENTINEL enquiry — ${data.name}${data.org ? `, ${data.org}` : ""}`;
+      const body = [
+        `Name: ${data.name}`,
+        `Organisation: ${data.org || "-"}`,
+        `Email: ${data.email}`,
+        `Phone: ${data.phone || "-"}`,
+        `Interested in: ${data.interest}`,
+        "",
+        data.message,
+      ].join("\n");
+      window.location.href = `mailto:${company.email}?subject=${encodeURIComponent(
+        subject,
+      )}&body=${encodeURIComponent(body)}`;
+      setStatus("sent");
+      return;
+    }
+
+    setStatus("sending");
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      form.reset();
+      setStatus("sent");
+    } catch {
+      setStatus("error");
+    }
+  };
+
+  return (
+    <form className={styles.form} onSubmit={onSubmit} aria-label="Contact form">
+      <div className={styles.row}>
+        <label className={styles.field}>
+          <span>Name</span>
+          <input name="name" type="text" autoComplete="name" required />
+        </label>
+        <label className={styles.field}>
+          <span>Organisation</span>
+          <input name="org" type="text" autoComplete="organization" />
+        </label>
+      </div>
+
+      <div className={styles.row}>
+        <label className={styles.field}>
+          <span>Email</span>
+          <input name="email" type="email" autoComplete="email" required />
+        </label>
+        <label className={styles.field}>
+          <span>Phone (optional)</span>
+          <input name="phone" type="tel" autoComplete="tel" />
+        </label>
+      </div>
+
+      <GlassSelect label="Interested in" name="interest" options={interests} />
+
+      <label className={styles.field}>
+        <span>Message</span>
+        <textarea name="message" rows={4} required />
+      </label>
+
+      {/* Honeypot: hidden from people, filled by bots */}
+      <input
+        className={styles.trap}
+        name="website"
+        type="text"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+      />
+
+      <div className={styles.submitRow}>
+        <button className={styles.submit} type="submit" disabled={status === "sending"}>
+          {status === "sending" ? "Sending…" : "Send message"}
+          <ArrowUpRight size={16} aria-hidden="true" />
+        </button>
+        <p className={styles.status} role="status" aria-live="polite">
+          {status === "sent" &&
+            (endpoint
+              ? "Thanks — we'll be in touch shortly."
+              : "Your email app should open with the message ready to send.")}
+          {status === "error" &&
+            `Something went wrong. Please email ${company.email} instead.`}
+        </p>
+      </div>
+    </form>
+  );
+}
+
+export function Closing({ wide = false }: { wide?: boolean }) {
+  return (
+    <section id="contact" className={styles.section} aria-label="Contact" data-tone="dark">
+      <div className={styles.backdrop} aria-hidden="true">
+        <img src="/images/closing-horizon.jpg" alt="" loading="lazy" />
+        <div className={styles.wash} />
+      </div>
+      <div className={`${wide ? "container-wide" : "container"} ${styles.grid}`}>
+        <div className={styles.intro}>
+          <Reveal>
+            <p className="eyebrow">Next step</p>
+            <h2 className={styles.headline}>Ready when you are.</h2>
+            <p className={styles.body}>
+              Talk to BDIL about fitting SENTINEL on your armour fleet.
+            </p>
+          </Reveal>
+
+          <Reveal delay={0.08}>
+            <dl className={styles.details}>
+              <div>
+                <dt>Email</dt>
+                <dd>
+                  <a href={`mailto:${company.email}`}>{company.email}</a>
+                </dd>
+              </div>
+              <div>
+                <dt>Phone</dt>
+                <dd>
+                  <a href={`tel:${company.phone.replace(/\s/g, "")}`}>{company.phone}</a>
+                </dd>
+              </div>
+              <div>
+                <dt>Company</dt>
+                <dd>
+                  <a href={company.parentWebsite} target="_blank" rel="noreferrer">
+                    {company.parent}
+                  </a>
+                </dd>
+              </div>
+            </dl>
+          </Reveal>
+        </div>
+
+        <Reveal delay={0.1} className={styles.formWrap}>
+          <ContactForm />
+        </Reveal>
+      </div>
+    </section>
+  );
+}

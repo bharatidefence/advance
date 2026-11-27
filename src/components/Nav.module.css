@@ -1,0 +1,266 @@
+.nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: var(--z-nav);
+  padding:
+    calc(0.85rem + env(safe-area-inset-top))
+    max(var(--gutter), env(safe-area-inset-right))
+    0.85rem
+    max(var(--gutter), env(safe-area-inset-left));
+  color: var(--color-ink);
+  transition: color var(--duration-med) var(--ease-out);
+}
+
+.blur {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 0;
+  height: calc(100% + 1.6rem);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--duration-med) var(--ease-out);
+}
+
+.navScrolled .blur {
+  opacity: 1;
+}
+
+/* Over a dark section (data-tone="dark"): light text and icons */
+.onDark {
+  color: var(--color-white);
+}
+
+.onDark .link {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.onDark .link:hover,
+.onDark .link:focus-visible {
+  color: var(--color-white);
+}
+
+.onDark .menuBtn {
+  color: var(--color-white);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.blurLayer {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  backdrop-filter: blur(var(--blur));
+  -webkit-backdrop-filter: blur(var(--blur));
+  mask-repeat: no-repeat;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+}
+
+.blurLayer1 {
+  --blur: 4px;
+  mask-image: linear-gradient(
+    transparent 0%,
+    transparent 40%,
+    #000 60%,
+    #000 80%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    transparent 0%,
+    transparent 40%,
+    #000 60%,
+    #000 80%,
+    transparent 100%
+  );
+}
+
+.blurLayer2 {
+  --blur: 6px;
+  mask-image: linear-gradient(
+    transparent 0%,
+    transparent 20%,
+    #000 40%,
+    #000 60%,
+    transparent 80%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    transparent 0%,
+    transparent 20%,
+    #000 40%,
+    #000 60%,
+    transparent 80%,
+    transparent 100%
+  );
+}
+
+.blurLayer3 {
+  --blur: 10px;
+  mask-image: linear-gradient(
+    transparent 0%,
+    #000 20%,
+    #000 40%,
+    transparent 60%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    transparent 0%,
+    #000 20%,
+    #000 40%,
+    transparent 60%,
+    transparent 100%
+  );
+}
+
+.blurLayer4 {
+  --blur: 18px;
+  mask-image: linear-gradient(#000 0%, #000 20%, transparent 40%, transparent 100%);
+  -webkit-mask-image: linear-gradient(
+    #000 0%,
+    #000 20%,
+    transparent 40%,
+    transparent 100%
+  );
+}
+
+.blurLayer5 {
+  --blur: 34px;
+  mask-image: linear-gradient(#000 0%, transparent 20%, transparent 100%);
+  -webkit-mask-image: linear-gradient(#000 0%, transparent 20%, transparent 100%);
+}
+
+.inner {
+  position: relative;
+  z-index: 1;
+  width: min(100%, var(--page-wide));
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.25rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.brandImg {
+  width: 2rem;
+  height: auto;
+  flex-shrink: 0;
+}
+
+.brandName {
+  font-size: clamp(0.78rem, 1.4vw, 0.92rem);
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.links {
+  display: none;
+  align-items: center;
+  gap: 1.75rem;
+}
+
+.link {
+  font-size: 0.875rem;
+  color: var(--color-muted);
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.link:hover,
+.link:focus-visible {
+  color: var(--color-ink);
+}
+
+.cta {
+  display: none;
+}
+
+.menuBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-line);
+}
+
+.drawer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  background: rgba(17, 17, 17, 0.28);
+}
+
+.panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(100%, 20rem);
+  height: 100%;
+  background: var(--color-white);
+  padding:
+    calc(1.25rem + env(safe-area-inset-top))
+    calc(1.25rem + env(safe-area-inset-right))
+    calc(2rem + env(safe-area-inset-bottom))
+    1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.panelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.panelLinks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.panelLink {
+  padding: 0.85rem 0.2rem;
+  font-size: 1.15rem;
+  font-weight: 560;
+  border-bottom: 1px solid var(--color-line);
+  text-align: left;
+}
+
+@media (min-width: 920px) {
+  .links,
+  .cta {
+    display: inline-flex;
+  }
+
+  .menuBtn {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blurLayer {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    mask-image: linear-gradient(#000 0%, #000 70%, transparent 100%);
+    -webkit-mask-image: linear-gradient(#000 0%, #000 70%, transparent 100%);
+  }
+
+  .blurLayer1,
+  .blurLayer2,
+  .blurLayer3,
+  .blurLayer4 {
+    display: none;
+  }
+}

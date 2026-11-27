@@ -1,0 +1,174 @@
+.root {
+  position: relative;
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.label {
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* Shared glass surface */
+.trigger,
+.menu {
+  position: relative;
+  --gx: 50%;
+  --gy: 0%;
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
+  box-shadow:
+    inset 0 0 18px rgba(255, 255, 255, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+.trigger {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.8rem 1rem;
+  font: inherit;
+  font-size: 1rem;
+  text-align: left;
+  color: var(--color-white);
+  border: 0;
+  border-radius: 14px;
+  cursor: pointer;
+  outline: none;
+  transition: transform var(--duration-med) var(--ease-out);
+}
+
+/* Open list: near-opaque so the form behind never shows through the text */
+.menu {
+  background: linear-gradient(135deg, rgba(34, 34, 36, 0.97), rgba(16, 16, 18, 0.97));
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0.4rem;
+  list-style: none;
+  border-radius: 20px;
+  box-shadow:
+    inset 0 0 24px rgba(255, 255, 255, 0.06),
+    0 24px 48px rgba(0, 0, 0, 0.45);
+  transform-origin: top center;
+  animation: menuIn 0.18s var(--ease-out);
+}
+
+/* Specular rim, drifting slowly so the edge catches light like liquid */
+.trigger::before,
+.menu::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.75),
+    rgba(255, 255, 255, 0.1) 32%,
+    rgba(255, 255, 255, 0.04) 60%,
+    rgba(255, 255, 255, 0.45)
+  );
+  background-size: 220% 220%;
+  animation: rimFlow 12s ease-in-out infinite alternate;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+/* Pointer sheen: a soft light that follows the cursor across the glass */
+.trigger::after,
+.menu::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(circle 180px at var(--gx) var(--gy), rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 70%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-med) var(--ease-out);
+}
+
+.trigger:hover::after,
+.menu:hover::after {
+  opacity: 1;
+}
+
+.trigger:focus-visible {
+  box-shadow:
+    inset 0 0 18px rgba(255, 255, 255, 0.05),
+    0 0 0 2px rgba(255, 255, 255, 0.55);
+}
+
+.chevron {
+  flex-shrink: 0;
+  color: rgba(255, 255, 255, 0.7);
+  transition: transform var(--duration-med) var(--ease-out);
+}
+
+.trigger[aria-expanded="true"] .chevron {
+  transform: rotate(180deg);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 0.8rem;
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.8);
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.option[data-active] {
+  color: var(--color-white);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.option[aria-selected="true"] {
+  color: var(--color-white);
+}
+
+@keyframes menuIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+@keyframes rimFlow {
+  from {
+    background-position: 0% 0%;
+  }
+  to {
+    background-position: 100% 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu,
+  .trigger::before,
+  .menu::before {
+    animation: none;
+  }
+  .chevron,
+  .trigger::after,
+  .menu::after {
+    transition: none;
+  }
+}

@@ -1,0 +1,55 @@
+:root {
+  --color-white: #ffffff;
+  --color-black: #111111;
+  --color-ink: #111111;
+  --color-muted: #777777;
+  --color-line: rgba(17, 17, 17, 0.08);
+  --color-surface: #f7f8f9;
+  --color-surface-blue: #f1f8fa;
+
+  --color-ocean: #087ea4;
+  --color-ocean-deep: #064b68;
+  --color-ocean-soft: rgba(8, 126, 164, 0.12);
+
+  --color-saffron: #e87722;
+  --color-saffron-soft: rgba(232, 119, 34, 0.12);
+  --color-india-green: #1b6b3a;
+  --color-india-green-soft: rgba(27, 107, 58, 0.1);
+
+  --font-display: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont,
+    "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+  --font-text: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont,
+    "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+
+  --text-hero: clamp(2.75rem, 6.5vw, 5.75rem);
+  --text-section: clamp(2rem, 4.2vw, 3.75rem);
+  --text-sub: clamp(1.2rem, 1.8vw, 1.55rem);
+  --text-body: clamp(1rem, 1.1vw, 1.125rem);
+  --text-caption: 0.8125rem;
+
+  --page-max: 72rem;
+  --page-wide: 88rem;
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --section-y: clamp(5rem, 11vw, 8.5rem);
+  --content-gap: 1.25rem;
+  --stack-gap: 2.5rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+
+  --ease-out: ease-out;
+  --duration-fast: 180ms;
+  --duration-med: 480ms;
+
+  --z-base: 1;
+  --z-sticky: 20;
+  --z-nav: 40;
+  --z-overlay: 50;
+  --z-rail: 30;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-med: 0ms;
+  }
+}

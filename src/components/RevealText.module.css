@@ -1,0 +1,18 @@
+.reveal {
+  visibility: hidden;
+}
+
+.line {
+  display: block;
+  overflow: hidden;
+}
+
+.words {
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    visibility: visible;
+  }
+}
