@@ -11,8 +11,8 @@
   transition: color var(--duration-med) var(--ease-out);
 }
 
-/* Progressive multi-layer blur — same approach as the BDIL header.
-   Use literal blur() values (not var()) so Lightning CSS keeps backdrop-filter. */
+/* Progressive multi-layer blur — exact same stack as BDIL (labs.google header__blur).
+   Literal blur() values (not var()) so Lightning CSS keeps backdrop-filter. */
 .blur {
   position: absolute;
   top: 0;
@@ -21,14 +21,6 @@
   z-index: 0;
   height: calc(100% + 1.6rem);
   pointer-events: none;
-  /* Near-solid frost under the bar so body copy never reads through */
-  background: linear-gradient(
-    to bottom,
-    rgba(255, 255, 255, 0.98) 0%,
-    rgba(255, 255, 255, 0.95) 55%,
-    rgba(255, 255, 255, 0.7) 82%,
-    rgba(255, 255, 255, 0) 100%
-  );
 }
 
 /* Over a dark section (data-tone="dark"): light text and icons */
@@ -36,18 +28,8 @@
   color: var(--color-white);
 }
 
-.onDark .blur {
-  background: linear-gradient(
-    to bottom,
-    rgba(7, 19, 24, 0.96) 0%,
-    rgba(7, 19, 24, 0.92) 55%,
-    rgba(7, 19, 24, 0.65) 82%,
-    rgba(7, 19, 24, 0) 100%
-  );
-}
-
 .onDark .link {
-  color: rgba(255, 255, 255, 0.7);
+  color: rgba(255, 255, 255, 0.72);
 }
 
 .onDark .link:hover,
