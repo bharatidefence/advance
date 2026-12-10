@@ -76,6 +76,11 @@ export function ModulePage() {
     <>
       <Nav />
       <main key={mod.id}>
+        {!wide ? (
+          <div className={`container-wide ${styles.stickyModel}`}>
+            <ModelOrbit eager src={src} label={modelLabel(mod.id)} />
+          </div>
+        ) : null}
         <header className={styles.hero}>
           <div className={`container-wide ${styles.heroGrid}`}>
             <div className={styles.heroCopy}>
@@ -89,9 +94,11 @@ export function ModulePage() {
               <h1 className={styles.title}>{story.headline}</h1>
               <p className={styles.lede}>{story.lede}</p>
             </div>
-            <div className={styles.heroModel}>
-              <ModelOrbit src={src} label={modelLabel(mod.id)} />
-            </div>
+            {wide ? (
+              <div className={styles.heroModel}>
+                <ModelOrbit eager src={src} label={modelLabel(mod.id)} />
+              </div>
+            ) : null}
           </div>
         </header>
 
@@ -131,7 +138,12 @@ export function ModulePage() {
             <div className={wide ? styles.exploreGrid : styles.exploreSolo}>
               <Explorer items={exp.items} />
               {wide ? (
-                <ModelOrbit className={styles.exploreModel} src={src} label={modelLabel(mod.id)} />
+                <ModelOrbit
+                  eager
+                  className={styles.exploreModel}
+                  src={src}
+                  label={modelLabel(mod.id)}
+                />
               ) : null}
             </div>
           </div>

@@ -11,6 +11,8 @@ type ModelOrbitProps = {
   /** Accessible label for the canvas. */
   label: string;
   className?: string;
+  /** Start WebGL immediately instead of waiting for intersection. */
+  eager?: boolean;
 };
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -51,13 +53,14 @@ function fitModel(model: THREE.Object3D, targetSize = 1.7) {
 }
 
 /** Full-bleed-friendly GLB viewer: drag to orbit, scroll to zoom. Starts only when on-screen. */
-export function ModelOrbit({ src, label, className }: ModelOrbitProps) {
+export function ModelOrbit({ src, label, className, eager = false }: ModelOrbitProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState("Loading…");
-  const [active, setActive] = useState(false);
+  const [active, setActive] = useState(eager);
 
   useEffect(() => {
+    if (eager) return;
     const root = rootRef.current;
     if (!root) return;
     const io = new IntersectionObserver(
@@ -71,7 +74,7 @@ export function ModelOrbit({ src, label, className }: ModelOrbitProps) {
     );
     io.observe(root);
     return () => io.disconnect();
-  }, []);
+  }, [eager]);
 
   useEffect(() => {
     if (!active) return;
