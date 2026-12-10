@@ -170,29 +170,30 @@
     background: var(--color-white);
   }
 
-  /* Soft selected chip — readable on tap, no black-on-black flash */
+  /* Selected chip stays dark-on-light so tap/focus never hides the label */
   .tabActive,
   .tabActive:hover,
   .tabActive:active,
   .tabActive:focus {
     border-color: var(--color-ink);
-    background: var(--color-ink);
-    color: #fff;
-    font-weight: 600;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-weight: 650;
+    box-shadow: inset 0 0 0 1px var(--color-ink);
   }
 
   .tabActive .num,
   .tabActive:hover .num,
   .tabActive:active .num,
   .tabActive:focus .num {
-    color: rgba(255, 255, 255, 0.72);
+    color: var(--color-ocean);
   }
 
   .tabActive .label,
   .tabActive:hover .label,
   .tabActive:active .label,
   .tabActive:focus .label {
-    color: #fff;
+    color: var(--color-ink);
   }
 
   .facts div {
