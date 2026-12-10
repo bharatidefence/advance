@@ -12,7 +12,7 @@ export function useLenis(enabled = true) {
   useEffect(() => {
     if (reducedMotion || !enabled) return;
 
-    // Per-frame lerp scroll, matched to the Pixelismo reference (0.085 / 0.9).
+    // Per-frame lerp scroll, matched to the earlier / Pixelismo feel (0.085 / 0.9).
     const lenis = new Lenis({
       lerp: 0.085,
       wheelMultiplier: 0.9,

@@ -127,5 +127,48 @@
 
   .list {
     order: 2;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+    gap: 0.35rem;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    border-top: 0;
+    padding-bottom: 0.35rem;
+    scrollbar-width: thin;
+  }
+
+  .tab {
+    border-bottom: 0;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    padding: 0.55rem 0.9rem;
+    white-space: nowrap;
+  }
+
+  .tabActive {
+    border-color: var(--color-ink);
+    background: var(--color-ink);
+    color: var(--color-white);
+  }
+
+  .tabActive .num {
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .facts div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .title {
+    font-size: clamp(1.5rem, 8vw, 2rem);
+  }
+
+  .text {
+    font-size: 1.05rem;
   }
 }

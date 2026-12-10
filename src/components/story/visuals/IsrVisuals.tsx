@@ -47,8 +47,8 @@ export function DayThermal() {
       <Tag at="tr">
         <span className={s.acc}>TRACK 01</span>
       </Tag>
-      <Tag at="bl">EO · 1920×1080</Tag>
-      <Tag at="br">IR · 640×480</Tag>
+      <Tag at="bl">DAY CAMERA</Tag>
+      <Tag at="br">THERMAL</Tag>
     </Tile>
   );
 }
@@ -192,7 +192,7 @@ export function HopWaterfall() {
         <span className={s.warn}>▲ JAM</span> <span ref={jamRef} className={s.warn}>CH5</span>
       </Tag>
       <Tag at="bl">
-        AES-256 <span ref={keyRef} className={s.dim}>9F3A C1E7 04B2 7D58</span>
+        SECURE LINK <span ref={keyRef} className={s.dim}>PROTECTED</span>
       </Tag>
     </Tile>
   );

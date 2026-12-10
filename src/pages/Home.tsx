@@ -1,15 +1,12 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence } from "motion/react";
-import { useNavigate } from "react-router-dom";
 import { Nav } from "../components/Nav";
 import { Splash } from "../components/Splash";
 import { company } from "../data/content";
-import { type ModuleId } from "../data/modules";
 import { useLenis } from "../hooks/useLenis";
 import { scrollToHash } from "../lib/scrollToHash";
 import { Closing } from "../sections/Closing";
-import { HeroDiagram } from "../sections/HeroDiagram";
-import { ModulesShowcase } from "../sections/ModulesShowcase";
+import { TankJourney } from "../sections/TankJourney";
 import { Platforms } from "../sections/Platforms";
 import { Promise } from "../sections/Promise";
 
@@ -39,12 +36,6 @@ export function HomePage() {
     });
   }, [siteReady]);
 
-  const navigate = useNavigate();
-  const openModule = useCallback(
-    (id: ModuleId) => navigate(`/modules/${id}`),
-    [navigate],
-  );
-
   return (
     <>
       <AnimatePresence>
@@ -54,9 +45,8 @@ export function HomePage() {
       <div aria-hidden={splash || undefined} inert={splash || undefined}>
         <Nav />
         <main>
-          <HeroDiagram onSelectModule={openModule} />
+          <TankJourney ready={siteReady} />
           <Promise />
-          <ModulesShowcase />
           <Platforms />
           <Closing />
         </main>

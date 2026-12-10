@@ -97,7 +97,7 @@ export function AnalogToDigital() {
         <rect ref={fill} className={s.meterFill} x={186} y={96} width={0} height={3} rx={1.5} />
         <text className={s.panelUnit} x={298} y={90} textAnchor="end">bar</text>
         <polyline ref={spark} className={s.spark} points="" transform="translate(10 0)" />
-        <text className={s.panelFoot} x={186} y={150}>BOSCH PR15 · 32-BIT ADC</text>
+        <text className={s.panelFoot} x={186} y={150}>HIGH-RES PRESSURE · LIVE</text>
         <circle cx={190} cy={163} r={2.4} className={s.okDot} />
         <text className={s.panelOk} x={197} y={166}>NORMAL</text>
       </svg>
@@ -220,45 +220,42 @@ export function ThresholdAlert() {
 }
 
 /* ------------------------------------------------------------------ */
-/* No wire cutting: signals tapped from the driver-panel socket         */
+/* Non-invasive fit: readings reach the console without a rebuild       */
 /* ------------------------------------------------------------------ */
-const TAPS = [
-  { pin: 3, label: "SPEED · PIN 3", sub: "24 V pulse → 1.2 kΩ", y: 58 },
-  { pin: 8, label: "RPM", sub: "AC → filter → regulator", y: 86 },
-  { pin: 15, label: "BATTERY", sub: "10 A bridge monitor", y: 114 },
-  { pin: 22, label: "HORN / SMOKE", sub: "relay-switched", y: 142 },
+const READS = [
+  { id: "speed", label: "SPEED", sub: "Live ground speed", y: 58, sx: 41, sy: 79 },
+  { id: "rpm", label: "RPM", sub: "Engine speed", y: 86, sx: 56, sy: 98 },
+  { id: "batt", label: "BATTERY", sub: "Supply health", y: 114, sx: 71, sy: 117 },
+  { id: "aux", label: "HORN / SMOKE", sub: "Status lines", y: 142, sx: 86, sy: 136 },
 ];
 
 export function SocketTap() {
-  const px = (n: number) => 26 + ((n - 1) % 6) * 15;
-  const py = (n: number) => 60 + Math.floor((n - 1) / 6) * 19;
   return (
     <Tile>
       <svg className={s.svg} viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-        <text className={s.sockTitle} x={16} y={40}>DRIVER PANEL SOCKET</text>
+        <text className={s.sockTitle} x={16} y={40}>VEHICLE INTERFACE</text>
         <rect className={s.shell} x={16} y={50} width={98} height={100} rx={12} />
         <path className={s.keyway} d="M56 50 V45 H74 V50" />
-        {Array.from({ length: 24 }, (_, i) => i + 1).map((n) => {
-          const tap = TAPS.find((t) => t.pin === n);
-          return <circle key={n} className={tap ? s.pinHot : s.pin} cx={px(n)} cy={py(n)} r={tap ? 3.8 : 3.2} />;
-        })}
+        {READS.map((t) => (
+          <circle key={t.id} className={s.pinHot} cx={t.sx} cy={t.sy} r={3.8} />
+        ))}
         <rect className={s.monitor} x={184} y={46} width={128} height={110} rx={9} />
-        {TAPS.map((t, i) => (
-          <g key={t.pin}>
+        {READS.map((t, i) => (
+          <g key={t.id}>
             <path
               className={cx(s.wire, s.flow)}
               style={{ animationDelay: `${i * 0.2}s` }}
-              d={`M${px(t.pin)} ${py(t.pin)} C ${px(t.pin) + 70} ${py(t.pin)}, 150 ${t.y}, 188 ${t.y}`}
+              d={`M${t.sx} ${t.sy} C ${t.sx + 70} ${t.sy}, 150 ${t.y}, 188 ${t.y}`}
             />
             <circle className={s.junction} cx={188} cy={t.y} r={2.4} />
             <text className={s.tapLabel} x={196} y={t.y - 1}>{t.label}</text>
             <text className={s.tapSub} x={196} y={t.y + 8}>{t.sub}</text>
           </g>
         ))}
-        <text className={s.sockTitle} x={192} y={168}>FILTER → ADC → MCU</text>
+        <text className={s.sockTitle} x={192} y={168}>LIVE TO CONSOLE</text>
       </svg>
       <Tag at="tl">
-        <span className={s.ok}>●</span> TAPPED · NOT CUT
+        <span className={s.ok}>●</span> NON-INVASIVE
       </Tag>
       <Tag at="tr">SENTINEL</Tag>
     </Tile>

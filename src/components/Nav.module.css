@@ -161,6 +161,16 @@
   font-weight: 650;
   line-height: 1.2;
   letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: min(42vw, 14rem);
+}
+
+@media (min-width: 520px) {
+  .brandName {
+    max-width: none;
+  }
 }
 
 .links {

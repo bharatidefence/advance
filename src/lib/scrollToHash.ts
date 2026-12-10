@@ -1,14 +1,10 @@
 /**
- * Smooth-scroll to an in-page anchor. "#modules" lands on the first module
- * centred in the viewport so the sticky 3D dock lines up with its copy.
+ * Smooth-scroll to an in-page anchor. "#modules" is a marker inside the pinned tank story
+ * (the start of the first chapter), so it lands with the tank already following the scroll.
  */
 export function scrollToHash(hash: string): boolean {
-  const isModules = hash === "#modules";
-  const target = document.querySelector(isModules ? "#modules article" : hash);
+  const target = document.querySelector(hash);
   if (!target) return false;
-  target.scrollIntoView({
-    behavior: "smooth",
-    block: isModules ? "center" : "start",
-  });
+  target.scrollIntoView({ behavior: "smooth", block: "start" });
   return true;
 }

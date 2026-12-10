@@ -17,7 +17,28 @@ const interests = [
   "Full SENTINEL kit",
   ...modules.map((m) => m.name),
   "Other",
-];
+] as const;
+
+const INTEREST_SET = new Set<string>(interests);
+
+const LIMITS = {
+  name: 120,
+  org: 160,
+  email: 254,
+  phone: 40,
+  message: 4000,
+} as const;
+
+function clean(value: FormDataEntryValue | null, max: number): string {
+  return String(value ?? "")
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+    .trim()
+    .slice(0, max);
+}
+
+function isValidEmail(email: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= LIMITS.email;
+}
 
 function ContactForm() {
   const [status, setStatus] = useState<Status>("idle");
@@ -25,19 +46,37 @@ function ContactForm() {
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
-    const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
-    if (data.website) return; // honeypot
+    const raw = new FormData(form);
+
+    // Honeypot: ignore bot submissions quietly.
+    if (clean(raw.get("website"), 200)) return;
+
+    const payload = {
+      name: clean(raw.get("name"), LIMITS.name),
+      org: clean(raw.get("org"), LIMITS.org),
+      email: clean(raw.get("email"), LIMITS.email),
+      phone: clean(raw.get("phone"), LIMITS.phone),
+      interest: INTEREST_SET.has(String(raw.get("interest") ?? ""))
+        ? String(raw.get("interest"))
+        : interests[0],
+      message: clean(raw.get("message"), LIMITS.message),
+    };
+
+    if (!payload.name || !payload.message || !isValidEmail(payload.email)) {
+      setStatus("error");
+      return;
+    }
 
     if (!endpoint) {
-      const subject = `SENTINEL enquiry — ${data.name}${data.org ? `, ${data.org}` : ""}`;
+      const subject = `SENTINEL enquiry — ${payload.name}${payload.org ? `, ${payload.org}` : ""}`;
       const body = [
-        `Name: ${data.name}`,
-        `Organisation: ${data.org || "-"}`,
-        `Email: ${data.email}`,
-        `Phone: ${data.phone || "-"}`,
-        `Interested in: ${data.interest}`,
+        `Name: ${payload.name}`,
+        `Organisation: ${payload.org || "-"}`,
+        `Email: ${payload.email}`,
+        `Phone: ${payload.phone || "-"}`,
+        `Interested in: ${payload.interest}`,
         "",
-        data.message,
+        payload.message,
       ].join("\n");
       window.location.href = `mailto:${company.email}?subject=${encodeURIComponent(
         subject,
@@ -51,7 +90,10 @@ function ContactForm() {
       const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify(payload),
+        credentials: "omit",
+        mode: "cors",
+        referrerPolicy: "strict-origin-when-cross-origin",
       });
       if (!res.ok) throw new Error(String(res.status));
       form.reset();
@@ -62,34 +104,54 @@ function ContactForm() {
   };
 
   return (
-    <form className={styles.form} onSubmit={onSubmit} aria-label="Contact form">
+    <form className={styles.form} onSubmit={onSubmit} aria-label="Contact form" noValidate={false}>
       <div className={styles.row}>
         <label className={styles.field}>
           <span>Name</span>
-          <input name="name" type="text" autoComplete="name" required />
+          <input
+            name="name"
+            type="text"
+            autoComplete="name"
+            required
+            maxLength={LIMITS.name}
+            autoCapitalize="words"
+          />
         </label>
         <label className={styles.field}>
           <span>Organisation</span>
-          <input name="org" type="text" autoComplete="organization" />
+          <input name="org" type="text" autoComplete="organization" maxLength={LIMITS.org} />
         </label>
       </div>
 
       <div className={styles.row}>
         <label className={styles.field}>
           <span>Email</span>
-          <input name="email" type="email" autoComplete="email" required />
+          <input
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            maxLength={LIMITS.email}
+            inputMode="email"
+          />
         </label>
         <label className={styles.field}>
           <span>Phone (optional)</span>
-          <input name="phone" type="tel" autoComplete="tel" />
+          <input
+            name="phone"
+            type="tel"
+            autoComplete="tel"
+            maxLength={LIMITS.phone}
+            inputMode="tel"
+          />
         </label>
       </div>
 
-      <GlassSelect label="Interested in" name="interest" options={interests} />
+      <GlassSelect label="Interested in" name="interest" options={[...interests]} />
 
       <label className={styles.field}>
         <span>Message</span>
-        <textarea name="message" rows={4} required />
+        <textarea name="message" rows={4} required maxLength={LIMITS.message} />
       </label>
 
       {/* Honeypot: hidden from people, filled by bots */}
@@ -124,7 +186,7 @@ export function Closing({ wide = false }: { wide?: boolean }) {
   return (
     <section id="contact" className={styles.section} aria-label="Contact" data-tone="dark">
       <div className={styles.backdrop} aria-hidden="true">
-        <img src="/images/closing-horizon.jpg" alt="" loading="lazy" />
+        <img src="/images/closing-horizon.jpg" alt="" loading="lazy" decoding="async" />
         <div className={styles.wash} />
       </div>
       <div className={`${wide ? "container-wide" : "container"} ${styles.grid}`}>
@@ -154,7 +216,11 @@ export function Closing({ wide = false }: { wide?: boolean }) {
               <div>
                 <dt>Company</dt>
                 <dd>
-                  <a href={company.parentWebsite} target="_blank" rel="noreferrer">
+                  <a
+                    href={company.parentWebsite}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
                     {company.parent}
                   </a>
                 </dd>

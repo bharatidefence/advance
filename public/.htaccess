@@ -1,9 +1,29 @@
 # Hostinger (Apache/LiteSpeed) config for the single-page app.
 # Copied into dist/ by the build, so upload the contents of dist/ to public_html.
 
+# ---------- Security headers ----------
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  Header always set Cross-Origin-Resource-Policy "same-origin"
+  # SPA + Three.js (wasm/workers) + CSS modules. Tighten further if you drop mailto contact.
+  Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self' mailto:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; worker-src 'self' blob:; child-src 'self' blob:; media-src 'self'; manifest-src 'self'"
+  Header unset X-Powered-By
+</IfModule>
+
+# ---------- HTTPS ----------
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
+
+  # Force HTTPS when the host is not local.
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP_HOST} !^localhost [NC]
+  RewriteCond %{HTTP_HOST} !^127\.0\.0\.1 [NC]
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
   # Serve real files and folders as they are.
   RewriteCond %{REQUEST_FILENAME} -f [OR]
@@ -14,9 +34,40 @@
   RewriteRule ^ index.html [L]
 </IfModule>
 
+# ---------- MIME types ----------
 <IfModule mod_mime.c>
   AddType model/gltf-binary .glb
   AddType application/wasm .wasm
   AddType image/webp .webp
   AddType font/woff2 .woff2
+</IfModule>
+
+# ---------- Caching for hashed / static assets ----------
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType model/gltf-binary "access plus 30 days"
+  ExpiresByType application/wasm "access plus 1 year"
+  ExpiresByType image/webp "access plus 30 days"
+  ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/jpeg "access plus 30 days"
+  ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+
+<IfModule mod_headers.c>
+  <FilesMatch "\.(?:js|css|woff2|wasm)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "\.(?:html)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+
+# ---------- Block hidden / sensitive paths ----------
+<IfModule mod_authz_core.c>
+  <FilesMatch "(^\.|\.env|\.map$|composer\.(json|lock)|package(-lock)?\.json)">
+    Require all denied
+  </FilesMatch>
 </IfModule>

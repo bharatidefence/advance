@@ -33,7 +33,6 @@ export const explore: Record<ModuleId, ExploreDef> = {
         title: "Start and stop from the console.",
         text: "Relays and one servo motor start the engine. Signals come from the driver panel socket, so no wire is cut.",
         facts: [
-          ["Actuator", "4 relays, 24 V / 20 A + DC servo 24 V / 100 W"],
           ["Result", "0 to 800 RPM idle · shutdown in 20 s"],
         ],
       },
@@ -42,8 +41,7 @@ export const explore: Record<ModuleId, ExploreDef> = {
         title: "Held steady by a worm gear.",
         text: "A high-torque motor presses the spring-loaded lever. The worm gear holds it in place for a consistent engagement.",
         facts: [
-          ["Actuator", "DC servo 24 V / 350 W + worm gearbox 1:10"],
-          ["Travel", "0° to 65° · shaft 5 × 650 mm"],
+          ["Travel", "0° to 65°"],
         ],
       },
       {
@@ -51,8 +49,7 @@ export const explore: Record<ModuleId, ExploreDef> = {
         title: "The strongest motor in the kit.",
         text: "It pulls the brake against its spring through the full range of travel.",
         facts: [
-          ["Actuator", "DC servo 24 V / 450 W + worm gearbox 1:10"],
-          ["Travel", "0° to 75° · shaft 5 × 550 mm"],
+          ["Travel", "0° to 75°"],
         ],
       },
       {
@@ -60,8 +57,7 @@ export const explore: Record<ModuleId, ExploreDef> = {
         title: "Smooth, even over rough ground.",
         text: "The worm gear locks the throttle in place when the tank vibrates, so engine speed stays steady.",
         facts: [
-          ["Actuator", "DC servo 24 V / 100 W + worm gearbox 1:10"],
-          ["Travel", "0° to 60° · shaft 5 × 750 mm"],
+          ["Travel", "0° to 60°"],
         ],
       },
       {
@@ -69,8 +65,7 @@ export const explore: Record<ModuleId, ExploreDef> = {
         title: "Left and right tracks, separately.",
         text: "Two independent motors move the two steering levers through a cam mechanism.",
         facts: [
-          ["Actuator", "2 × DC servo 24 V / 250 W + cam + worm gearbox"],
-          ["Travel", "0° to 90° per lever · shaft 5 × 900 mm"],
+          ["Travel", "0° to 90° per lever"],
         ],
       },
       {
@@ -78,7 +73,6 @@ export const explore: Record<ModuleId, ExploreDef> = {
         title: "A gear only engages with the clutch down.",
         text: "A stepper motor and screw rod shift gears. An encoder confirms the position, and an interlock blocks a shift unless the clutch is fully pressed.",
         facts: [
-          ["Actuator", "Stepper 24 V / 200 W + screw rod · 350 mm travel"],
           ["Phase 1", "4th and 5th gear · above 1,600 RPM · 45 km/h"],
           ["Phase 2", "6th and 7th gear · above 2,000 RPM · over 60 km/h"],
         ],
@@ -88,8 +82,7 @@ export const explore: Record<ModuleId, ExploreDef> = {
         title: "Fast to turn. Fine to aim.",
         text: "A motor with a rotation encoder traverses the main gun turret. Elevation is controlled the same way.",
         facts: [
-          ["Actuator", "PMDC motor + rotation encoder"],
-          ["Control", "PWM signals from the microcontroller"],
+          ["Control", "Fine aim and rapid traverse"],
         ],
       },
     ],
@@ -103,7 +96,7 @@ export const explore: Record<ModuleId, ExploreDef> = {
       label: p.name,
       title: p.name,
       text: p.note,
-      facts: [["Signal path", p.chain.join("  →  ")]] as Array<[string, string]>,
+      facts: p.unit ? ([["Unit", p.unit]] as Array<[string, string]>) : undefined,
     })),
   },
 

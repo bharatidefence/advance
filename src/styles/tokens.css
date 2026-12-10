@@ -29,8 +29,8 @@
 
   --page-max: 72rem;
   --page-wide: 88rem;
-  --gutter: clamp(1.25rem, 4vw, 3.5rem);
-  --section-y: clamp(5rem, 11vw, 8.5rem);
+  --gutter: clamp(1rem, 4vw, 3.5rem);
+  --section-y: clamp(4rem, 11vw, 8.5rem);
   --content-gap: 1.25rem;
   --stack-gap: 2.5rem;
   --radius-sm: 0.5rem;
@@ -45,6 +45,14 @@
   --z-nav: 40;
   --z-overlay: 50;
   --z-rail: 30;
+}
+
+@media (max-width: 520px) {
+  :root {
+    --text-hero: clamp(2.25rem, 11vw, 3.25rem);
+    --text-section: clamp(1.75rem, 8vw, 2.5rem);
+    --section-y: clamp(3.25rem, 12vw, 5rem);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

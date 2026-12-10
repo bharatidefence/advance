@@ -200,4 +200,13 @@
   .row {
     grid-template-columns: 1fr;
   }
+
+  .details div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.35rem;
+  }
+
+  .headline {
+    max-width: none;
+  }
 }

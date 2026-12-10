@@ -80,3 +80,57 @@
 .table tr:last-child td {
   border-bottom: 0;
 }
+
+@media (max-width: 720px) {
+  .scroller {
+    overflow-x: visible;
+    padding-bottom: 0.5rem;
+  }
+
+  .table {
+    min-width: 0;
+  }
+
+  .table thead {
+    display: none;
+  }
+
+  .table,
+  .table tbody,
+  .table tr,
+  .table td {
+    display: block;
+    width: 100%;
+  }
+
+  .table tr {
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .table tr:last-child {
+    border-bottom: 0;
+  }
+
+  .table td {
+    display: grid;
+    grid-template-columns: minmax(6.5rem, 38%) minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 0.35rem 0;
+    border-bottom: 0;
+    white-space: normal;
+  }
+
+  .table td::before {
+    content: attr(data-label);
+    font-size: var(--text-caption);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .table td:first-child {
+    white-space: normal;
+  }
+}

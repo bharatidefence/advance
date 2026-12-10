@@ -21,9 +21,7 @@ export function Nav() {
     const check = () => {
       frame = 0;
       const probe = 40; // roughly the vertical centre of the bar
-      const dark = [
-        ...document.querySelectorAll<HTMLElement>('[data-tone="dark"]'),
-      ].some((el) => {
+      const dark = Array.from(document.querySelectorAll<HTMLElement>('[data-tone="dark"]')).some((el) => {
         const r = el.getBoundingClientRect();
         return r.top <= probe && r.bottom >= probe;
       });
@@ -61,8 +59,6 @@ export function Nav() {
   const go = (href: string) => {
     setOpen(false);
     const hash = href.includes("#") ? href.slice(href.indexOf("#")) : href;
-    // On a module page only the contact section exists locally; everything
-    // else lives on the home page.
     if (!scrollToHash(hash) && pathname !== "/") {
       navigate(`/${hash}`);
     }

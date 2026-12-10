@@ -1,0 +1,66 @@
+.viewer {
+  position: relative;
+  width: 100%;
+  min-height: 22rem;
+  aspect-ratio: 5 / 4;
+  border-radius: 0;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 42%, rgba(8, 126, 164, 0.1), transparent 70%),
+    linear-gradient(180deg, #e8eef1 0%, #d5dde2 100%);
+  overflow: hidden;
+  touch-action: none;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.canvas :global(canvas) {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.hint {
+  position: absolute;
+  left: 1rem;
+  bottom: 0.85rem;
+  margin: 0;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--color-muted);
+  background: rgba(255, 255, 255, 0.72);
+  pointer-events: none;
+}
+
+.status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+  pointer-events: none;
+}
+
+@media (max-width: 720px) {
+  .viewer {
+    min-height: 18rem;
+    aspect-ratio: 1 / 1;
+  }
+}
+
+@media (max-width: 520px) {
+  .viewer {
+    min-height: 15rem;
+  }
+
+  .hint {
+    left: 0.65rem;
+    bottom: 0.55rem;
+    font-size: 0.7rem;
+  }
+}

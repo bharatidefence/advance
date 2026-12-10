@@ -49,12 +49,12 @@
   color: var(--color-muted);
 }
 
-.heroImage {
+.heroModel {
   width: 100%;
-  height: auto;
   justify-self: end;
+  min-height: 24rem;
   max-height: 32rem;
-  object-fit: contain;
+  aspect-ratio: 5 / 4;
 }
 
 /* Key numbers */
@@ -122,61 +122,23 @@
   color: var(--color-ink);
 }
 
-/* Picture + a few words */
-.scene {
-  padding-bottom: var(--section-y);
-}
-
-.sceneGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-  gap: clamp(2rem, 6vw, 6rem);
-  align-items: center;
-}
-
-.sceneGrid[data-flip] {
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-}
-
-.sceneGrid[data-flip] > .sceneCopy {
-  order: 2;
-}
-
-.sceneTitle {
-  font-size: clamp(1.75rem, 3.2vw, 2.75rem);
-  letter-spacing: -0.03em;
-  max-width: 14ch;
-}
-
-.sceneText {
-  margin-top: 1.1rem;
-  max-width: 26rem;
-  font-size: var(--text-sub);
-  line-height: 1.45;
-  color: var(--color-muted);
-}
-
-.sceneImage {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  aspect-ratio: 4 / 3;
-  padding: clamp(1rem, 3vw, 2rem);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-}
-
-.sceneImage img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  mix-blend-mode: multiply;
-}
-
 /* Explorer */
 .explore {
   padding-block: var(--section-y);
   background: var(--color-surface);
+}
+
+.exploreGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: start;
+}
+
+.exploreModel {
+  position: sticky;
+  top: 6rem;
+  min-height: 26rem;
 }
 
 .sectionHead {
@@ -344,17 +306,15 @@
 @media (max-width: 900px) {
   .heroGrid,
   .overviewGrid,
-  .sceneGrid,
-  .sceneGrid[data-flip] {
+  .exploreGrid {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .sceneGrid[data-flip] > .sceneCopy {
-    order: 0;
-  }
-
-  .heroImage {
+  .heroModel,
+  .exploreModel {
     justify-self: stretch;
+    position: static;
+    min-height: 20rem;
   }
 
   .overviewGrid > :global(.eyebrow) {
@@ -371,5 +331,54 @@
 
   .rowText {
     grid-column: 2;
+  }
+}
+
+@media (max-width: 520px) {
+  .hero {
+    padding-top: clamp(5.5rem, 18vw, 7rem);
+  }
+
+  .title {
+    max-width: none;
+    font-size: clamp(2rem, 11vw, 2.75rem);
+  }
+
+  .lede {
+    font-size: 1.05rem;
+  }
+
+  .heroModel,
+  .exploreModel {
+    min-height: 16rem;
+  }
+
+  .factGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .factGrid li {
+    padding-right: 0.75rem;
+  }
+
+  .rows li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.35rem;
+  }
+
+  .rowText {
+    grid-column: 1;
+  }
+
+  .statement {
+    max-width: none;
+  }
+
+  .nextLink {
+    gap: 1rem;
+  }
+
+  .nextName {
+    font-size: clamp(1.6rem, 9vw, 2.25rem);
   }
 }

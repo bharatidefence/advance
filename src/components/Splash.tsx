@@ -36,7 +36,7 @@ export function Splash({ onDone }: SplashProps) {
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
       >
-        <img src="/logo.png" alt="" width={56} height={40} />
+        <img src="/logo.png" alt="" width={56} height={39} />
         <motion.p
           className={styles.name}
           initial={{ opacity: 0, y: 10 }}
