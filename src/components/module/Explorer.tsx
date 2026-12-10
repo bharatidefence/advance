@@ -54,9 +54,10 @@ export function Explorer({ items }: ExplorerProps) {
             tabIndex={i === index ? 0 : -1}
             className={cn(styles.tab, i === index && styles.tabActive)}
             onClick={() => setIndex(i)}
+            onPointerUp={(e) => (e.currentTarget as HTMLButtonElement).blur()}
           >
             <span className={styles.num}>{String(i + 1).padStart(2, "0")}</span>
-            <span>{it.label}</span>
+            <span className={styles.label}>{it.label}</span>
           </button>
         ))}
       </div>

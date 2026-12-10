@@ -44,7 +44,8 @@
 .blurLayer {
   position: absolute;
   inset: 0;
-  background: transparent;
+  /* Tiny wash so the frost reads even when the page behind is flat white */
+  background: rgba(255, 255, 255, 0.04);
   backdrop-filter: blur(var(--blur));
   -webkit-backdrop-filter: blur(var(--blur));
   mask-repeat: no-repeat;

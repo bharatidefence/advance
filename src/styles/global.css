@@ -10,7 +10,6 @@
 html {
   scroll-behavior: auto;
   -webkit-text-size-adjust: 100%;
-  overflow-x: clip;
 }
 
 html.lenis,
@@ -25,7 +24,6 @@ html.lenis body {
 body {
   margin: 0;
   min-width: 320px;
-  overflow-x: clip;
   color: var(--color-ink);
   background: var(--color-white);
   font-family: var(--font-text);
@@ -36,6 +34,11 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Keep overflow off html/body — it kills fixed-header backdrop-filter on mobile. */
+main {
+  overflow-x: clip;
 }
 
 img,
