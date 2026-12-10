@@ -13,8 +13,12 @@ import { aside, explore } from "../data/moduleExplore";
 import { healthParams } from "../data/healthParams";
 import { moduleStories, type SpecTableDef, type StatDef } from "../data/moduleStories";
 import { modules, type ModuleId } from "../data/modules";
+import { useMediaQuery } from "../hooks/useMediaQuery";
 import { Closing } from "../sections/Closing";
 import styles from "./ModulePage.module.css";
+
+/** Second sticky tank only on wide layouts — mobile keeps a single hero model. */
+const WIDE_MODULE = "(min-width: 1100px)";
 
 function formatStat(s: StatDef) {
   return `${s.prefix ?? ""}${s.value}${s.suffix ?? ""}`;
@@ -53,6 +57,7 @@ function modelLabel(id: ModuleId) {
 export function ModulePage() {
   const { id } = useParams();
   const mod = modules.find((m) => m.id === id);
+  const wide = useMediaQuery(WIDE_MODULE);
 
   useEffect(() => {
     if (mod) document.title = `${mod.name} — ${company.product} · ${company.name}`;
@@ -121,9 +126,11 @@ export function ModulePage() {
               </h2>
               <p className={styles.hint}>{exp.hint}</p>
             </div>
-            <div className={styles.exploreGrid}>
+            <div className={wide ? styles.exploreGrid : styles.exploreSolo}>
               <Explorer items={exp.items} />
-              <ModelOrbit className={styles.exploreModel} src={src} label={modelLabel(mod.id)} />
+              {wide ? (
+                <ModelOrbit className={styles.exploreModel} src={src} label={modelLabel(mod.id)} />
+              ) : null}
             </div>
           </div>
         </section>

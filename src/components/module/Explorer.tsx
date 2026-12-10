@@ -1,5 +1,6 @@
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import type { ExploreItem } from "../../data/moduleExplore";
+import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { cn } from "../../lib/cn";
 import styles from "./Explorer.module.css";
 
@@ -13,6 +14,7 @@ export function Explorer({ items }: ExplorerProps) {
   const base = useId();
   const tabs = useRef<Array<HTMLButtonElement | null>>([]);
   const item = items[index];
+  const compact = useMediaQuery("(max-width: 1099px)");
 
   const move = (to: number) => {
     const next = (to + items.length) % items.length;
@@ -32,7 +34,12 @@ export function Explorer({ items }: ExplorerProps) {
 
   return (
     <div className={styles.explorer}>
-      <div className={styles.list} role="tablist" aria-orientation="vertical" onKeyDown={onKeyDown}>
+      <div
+        className={styles.list}
+        role="tablist"
+        aria-orientation={compact ? "horizontal" : "vertical"}
+        onKeyDown={onKeyDown}
+      >
         {items.map((it, i) => (
           <button
             key={it.label}

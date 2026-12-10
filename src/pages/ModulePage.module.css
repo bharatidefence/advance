@@ -135,10 +135,18 @@
   align-items: start;
 }
 
+.exploreSolo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 44rem;
+}
+
 .exploreModel {
   position: sticky;
   top: 6rem;
   min-height: 26rem;
+  width: 100%;
+  max-width: 100%;
 }
 
 .sectionHead {
@@ -303,18 +311,34 @@
   outline-offset: 4px;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1099px) {
   .heroGrid,
   .overviewGrid,
   .exploreGrid {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .heroModel,
-  .exploreModel {
+  .heroGrid {
+    gap: clamp(1.5rem, 4vw, 2.5rem);
+  }
+
+  .heroCopy {
+    order: 1;
+  }
+
+  .heroModel {
+    order: 2;
     justify-self: stretch;
-    position: static;
-    min-height: 20rem;
+    width: 100%;
+    max-width: 36rem;
+    margin-inline: auto;
+    min-height: 18rem;
+    max-height: none;
+    aspect-ratio: 4 / 3;
+  }
+
+  .exploreModel {
+    display: none;
   }
 
   .overviewGrid > :global(.eyebrow) {
@@ -332,6 +356,30 @@
   .rowText {
     grid-column: 2;
   }
+
+  .title {
+    max-width: 16ch;
+  }
+
+  .statement {
+    max-width: 36ch;
+  }
+}
+
+@media (max-width: 720px) {
+  .heroModel {
+    max-width: none;
+    aspect-ratio: 1 / 1;
+    min-height: 16rem;
+  }
+
+  .factGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .factGrid li {
+    padding-inline: 0 0.75rem;
+  }
 }
 
 @media (max-width: 520px) {
@@ -348,17 +396,8 @@
     font-size: 1.05rem;
   }
 
-  .heroModel,
-  .exploreModel {
-    min-height: 16rem;
-  }
-
-  .factGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .factGrid li {
-    padding-right: 0.75rem;
+  .heroModel {
+    min-height: 14rem;
   }
 
   .rows li {
