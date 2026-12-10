@@ -1,5 +1,7 @@
 .section {
   position: relative;
+  z-index: 2;
+  isolation: isolate;
   overflow: hidden;
   padding-block: var(--section-y);
   background: #071318;

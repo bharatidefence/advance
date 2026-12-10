@@ -25,6 +25,28 @@ export function useLenis(enabled = true) {
       lenis.scrollTo(0, { immediate: true });
     }
 
+    // Keep GSAP pins in sync with Lenis so Platforms doesn't pin under the sticky journey.
+    const scroller = document.documentElement;
+    ScrollTrigger.scrollerProxy(scroller, {
+      scrollTop(value) {
+        if (arguments.length) {
+          lenis.scrollTo(value as number, { immediate: true });
+        }
+        return lenis.scroll;
+      },
+      getBoundingClientRect() {
+        return {
+          top: 0,
+          left: 0,
+          width: window.innerWidth,
+          height: window.innerHeight,
+          right: window.innerWidth,
+          bottom: window.innerHeight,
+        };
+      },
+    });
+    ScrollTrigger.defaults({ scroller });
+
     lenis.on("scroll", ScrollTrigger.update);
 
     const ticker = (time: number) => {
@@ -39,6 +61,8 @@ export function useLenis(enabled = true) {
     return () => {
       gsap.ticker.remove(ticker);
       lenis.destroy();
+      ScrollTrigger.defaults({ scroller: window });
+      ScrollTrigger.refresh();
     };
   }, [reducedMotion, enabled]);
 }

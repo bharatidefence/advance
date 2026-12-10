@@ -949,8 +949,12 @@ export function createJourney(
   const io = new IntersectionObserver(
     ([entry]) => {
       visible = entry.isIntersecting;
+      // Drop the sticky compositor layer when the journey leaves the viewport so
+      // later sections (Platforms GSAP pin, etc.) cannot paint underneath it.
+      pin.style.visibility = visible ? "" : "hidden";
+      pin.style.pointerEvents = visible ? "" : "none";
     },
-    { rootMargin: "120px" },
+    { rootMargin: "40px" },
   );
   io.observe(section);
 

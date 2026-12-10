@@ -1,4 +1,7 @@
 .section {
+  position: relative;
+  z-index: 2;
+  isolation: isolate;
   padding-block: clamp(4rem, 10vw, 7rem);
   background: var(--color-white);
   border-top: 1px solid var(--color-line);

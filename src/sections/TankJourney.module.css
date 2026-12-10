@@ -2,6 +2,8 @@
 .journey {
   --pin-h: 100svh;
   position: relative;
+  z-index: 0;
+  isolation: isolate;
   height: calc(var(--pin-h) * var(--journey-units, 14));
   background: var(--color-white);
 }
@@ -19,6 +21,8 @@
   top: 0;
   height: var(--pin-h);
   overflow: hidden;
+  /* Opaque so later sections never show through the sticky WebGL layer */
+  background: var(--color-white);
 }
 
 /* ---------------- atmosphere (from the old hero) ---------------- */
