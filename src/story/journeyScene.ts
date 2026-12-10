@@ -1,6 +1,5 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { clone as cloneSkeleton } from "three/examples/jsm/utils/SkeletonUtils.js";
@@ -190,7 +189,8 @@ export function createJourney(
   const statProg = CHAPTERS.map(() => 0);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  const maxDpr = window.matchMedia("(max-width: 720px)").matches ? 1.5 : 2;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, maxDpr));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -225,8 +225,8 @@ export function createJourney(
   scene.add(rim);
   const LIGHT = { hemi: 0.9, key: 1.6, rim: 0.6, exposure: 1.05 };
 
-  const ktx2 = new KTX2Loader().setTranscoderPath("/basis/").detectSupport(renderer);
-  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).setKTX2Loader(ktx2);
+  // Models use WebP + meshopt — no KTX2/basis transcoder (~0.5 MB) on the critical path.
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const textureSlots = ["map", "normalMap", "roughnessMap", "metalnessMap", "aoMap", "emissiveMap"] as const;
 
@@ -435,30 +435,31 @@ export function createJourney(
     })
     .catch((err) => console.error("journey: failed to load tank", err));
 
-  /* ---------------- props ---------------- */
+  /* ---------------- props (drones deferred until NSVT/ISR chapters) ---------------- */
   let drone: Prop | null = null; // our ISR drone
   let hostile: Prop | null = null; // the threat the roof gun tracks
-  makeProp(models.drone, (p) => (drone = p));
-  // Threat drone stays posed (no hover mixer) so the lock square can sit dead-centre on it.
-  makeProp(models.drone, (p) => {
-    p.mixer?.stopAllAction();
-    p.mixer = null;
-    // Bake a stable visual centre into inner once, from the rest pose.
-    p.inner.position.set(0, 0, 0);
-    p.group.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(p.inner);
-    const size = new THREE.Vector3();
-    if (!box.isEmpty()) {
-      const c = box.getCenter(new THREE.Vector3());
-      box.getSize(size);
-      p.group.worldToLocal(c);
-      p.inner.position.copy(c).negate();
-    }
-    // Sit on `inner` at the optical body centre (AABB centre sits low because of the gimbal).
-    reticleObj.position.set(0, 0, 0);
-    p.inner.add(reticleObj);
-    hostile = p;
-  });
+  let dronesRequested = false;
+  const ensureDrones = () => {
+    if (dronesRequested || disposed) return;
+    dronesRequested = true;
+    makeProp(models.drone, (p) => (drone = p));
+    // Threat drone stays posed (no hover mixer) so the lock square can sit dead-centre on it.
+    makeProp(models.drone, (p) => {
+      p.mixer?.stopAllAction();
+      p.mixer = null;
+      p.inner.position.set(0, 0, 0);
+      p.group.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(p.inner);
+      if (!box.isEmpty()) {
+        const c = box.getCenter(new THREE.Vector3());
+        p.group.worldToLocal(c);
+        p.inner.position.copy(c).negate();
+      }
+      reticleObj.position.set(0, 0, 0);
+      p.inner.add(reticleObj);
+      hostile = p;
+    });
+  };
   const droneLinkGeo = new THREE.BufferGeometry();
   droneLinkGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(6), 3));
   geometries.push(droneLinkGeo);
@@ -651,6 +652,8 @@ export function createJourney(
     const intro = easeOut(introT);
 
     const heroVis = 1 - smooth(0.1, 0.9, u);
+    // NSVT/ISR need the drone GLB — start fetching before those chapters, not on first paint.
+    if (u > 4.8) ensureDrones();
     const pose = poseFor(u, layout);
     const holds = CHAPTERS.map((_, c) => chapterHold(c, u));
 
@@ -960,7 +963,6 @@ export function createJourney(
     domeFx?.dispose();
     geometries.forEach((g) => g.dispose());
     disposables.forEach((d) => d.dispose());
-    ktx2.dispose();
     pmrem.dispose();
     renderer.dispose();
     renderer.domElement.remove();

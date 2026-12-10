@@ -50,19 +50,39 @@ function fitModel(model: THREE.Object3D, targetSize = 1.7) {
   return grounded.getSize(new THREE.Vector3()).y || targetSize * 0.5;
 }
 
-/** Full-bleed-friendly GLB viewer: drag to orbit, scroll to zoom. */
+/** Full-bleed-friendly GLB viewer: drag to orbit, scroll to zoom. Starts only when on-screen. */
 export function ModelOrbit({ src, label, className }: ModelOrbitProps) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState("Loading…");
+  const [active, setActive] = useState(false);
 
   useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setActive(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "200px 0px", threshold: 0.01 },
+    );
+    io.observe(root);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!active) return;
     const host = hostRef.current;
     if (!host) return;
     let disposed = false;
     let frame = 0;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    const maxDpr = window.matchMedia("(max-width: 720px)").matches ? 1.5 : 2;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, maxDpr));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
@@ -157,10 +177,15 @@ export function ModelOrbit({ src, label, className }: ModelOrbitProps) {
       renderer.dispose();
       if (renderer.domElement.parentElement === host) host.removeChild(renderer.domElement);
     };
-  }, [src]);
+  }, [src, active]);
 
   return (
-    <div className={className ? `${styles.viewer} ${className}` : styles.viewer} role="img" aria-label={label}>
+    <div
+      ref={rootRef}
+      className={className ? `${styles.viewer} ${className}` : styles.viewer}
+      role="img"
+      aria-label={label}
+    >
       <div ref={hostRef} className={styles.canvas} />
       {status ? <p className={styles.status}>{status}</p> : null}
       <p className={styles.hint}>Drag to turn · scroll to zoom</p>

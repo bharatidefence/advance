@@ -1,7 +1,11 @@
+import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
 import { ScrollToTop } from "./components/ScrollToTop";
 import { HomePage } from "./pages/Home";
-import { ModulePage } from "./pages/ModulePage";
+
+const ModulePage = lazy(() =>
+  import("./pages/ModulePage").then((m) => ({ default: m.ModulePage })),
+);
 
 export default function App() {
   return (
@@ -9,7 +13,14 @@ export default function App() {
       <ScrollToTop />
       <Routes>
         <Route path="/" element={<HomePage />} />
-        <Route path="/modules/:id" element={<ModulePage />} />
+        <Route
+          path="/modules/:id"
+          element={
+            <Suspense fallback={null}>
+              <ModulePage />
+            </Suspense>
+          }
+        />
         <Route path="*" element={<HomePage />} />
       </Routes>
     </>
