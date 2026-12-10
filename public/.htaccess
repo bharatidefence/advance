@@ -10,7 +10,8 @@
   Header always set Cross-Origin-Opener-Policy "same-origin"
   Header always set Cross-Origin-Resource-Policy "same-origin"
   # SPA + Three.js (wasm/workers) + CSS modules. Tighten further if you drop mailto contact.
-  Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self' mailto:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; worker-src 'self' blob:; child-src 'self' blob:; media-src 'self'; manifest-src 'self'"
+  # blob: required in connect-src — Three.js ImageBitmapLoader fetches blob: URLs for embedded GLB textures
+  Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self' mailto:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: blob:; worker-src 'self' blob:; child-src 'self' blob:; media-src 'self'; manifest-src 'self'"
   Header unset X-Powered-By
 </IfModule>
 
