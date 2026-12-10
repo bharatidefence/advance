@@ -11,6 +11,7 @@
   transition: color var(--duration-med) var(--ease-out);
 }
 
+/* Progressive multi-layer blur — same approach as the BDIL header */
 .blur {
   position: absolute;
   top: 0;
@@ -19,12 +20,6 @@
   z-index: 0;
   height: calc(100% + 1.6rem);
   pointer-events: none;
-  opacity: 0;
-  transition: opacity var(--duration-med) var(--ease-out);
-}
-
-.navScrolled .blur {
-  opacity: 1;
 }
 
 /* Over a dark section (data-tone="dark"): light text and icons */
