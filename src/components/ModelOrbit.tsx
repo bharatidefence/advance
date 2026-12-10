@@ -133,10 +133,11 @@ export function ModelOrbit({ src, label, className }: ModelOrbitProps) {
         model.rotation.y = -Math.PI / 2;
         root.clear();
         root.add(model);
-        const h = fitModel(model, 2.6);
-        controls.target.set(0, h * 0.4, 0);
-        camera.position.set(1.6, Math.max(0.9, h * 0.55), 2.2);
-        controls.minDistance = 1.2;
+        const narrow = host.clientWidth < 720;
+        const h = fitModel(model, narrow ? 2.05 : 2.6);
+        controls.target.set(0, h * 0.38, 0);
+        camera.position.set(narrow ? 2.05 : 1.6, Math.max(0.95, h * 0.55), narrow ? 2.7 : 2.2);
+        controls.minDistance = narrow ? 1.6 : 1.2;
         controls.maxDistance = 8;
         controls.update();
         setStatus("");

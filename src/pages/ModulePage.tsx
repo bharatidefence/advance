@@ -89,7 +89,9 @@ export function ModulePage() {
               <h1 className={styles.title}>{story.headline}</h1>
               <p className={styles.lede}>{story.lede}</p>
             </div>
-            <ModelOrbit className={styles.heroModel} src={src} label={modelLabel(mod.id)} />
+            <div className={styles.heroModel}>
+              <ModelOrbit src={src} label={modelLabel(mod.id)} />
+            </div>
           </div>
         </header>
 

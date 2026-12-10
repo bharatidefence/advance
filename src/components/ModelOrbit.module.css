@@ -2,7 +2,8 @@
   position: relative;
   width: 100%;
   max-width: 100%;
-  min-height: 22rem;
+  height: 100%;
+  min-height: 16rem;
   aspect-ratio: 5 / 4;
   border-radius: 0;
   background:
