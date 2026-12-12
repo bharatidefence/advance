@@ -49,14 +49,13 @@
   overflow: hidden;
 }
 
-/* Reduced motion: no pin, just a swipeable single row */
+/* Native swipe strip — do NOT set touch-action: pan-x (blocks vertical page scroll on the cards). */
 .viewportScroll {
   overflow-x: auto;
   overflow-y: hidden;
   scroll-snap-type: x mandatory;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-x: contain;
-  touch-action: pan-x;
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
@@ -187,6 +186,8 @@
   .viewportScroll {
     overflow-x: auto;
     overflow-y: hidden;
+    /* Let vertical swipes pass through to the page */
+    touch-action: pan-x pan-y;
   }
 
   .headline {
@@ -202,14 +203,14 @@
 
   .track {
     padding-block: 0.15rem;
-    /* Keep T-72 flush in the left gutter — no oversized desktop inset on phone */
-    padding-inline-start: var(--gutter);
+    /* Clear left inset so T-72 is not glued to the screen edge */
+    padding-inline-start: max(1.35rem, calc(var(--gutter) + 0.35rem), env(safe-area-inset-left, 0px) + 1.25rem);
     padding-inline-end: max(var(--gutter), 18vw);
   }
 
   .tile {
-    /* Wide enough that T-72 dominates the first view; T-90 only peeks */
-    width: min(86vw, 360px);
+    width: min(82vw, 340px);
+    touch-action: manipulation;
   }
 
   .tileText {
