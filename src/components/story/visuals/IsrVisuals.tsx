@@ -32,13 +32,10 @@ export function ThreatCue() {
 export function DataRelay() {
   return (
     <PhotoFigure
-      src="/images/modules/isr-drone.webp"
-      fit="contain"
-      tone="light"
-      veil={false}
+      src="/images/modules/gcs-render.webp"
       badge="AIRBORNE RELAY"
       foot="WHEN THE GROUND LINK IS WEAK"
-      callouts={[{ label: "Network hop", sub: "Extends the fleet link", x: 50, y: 82 }]}
+      callouts={[{ label: "Network hop", sub: "Extends the fleet link", x: 50, y: 42 }]}
     />
   );
 }

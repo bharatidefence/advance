@@ -148,7 +148,7 @@ export function AutoRoute() {
 export function ManualOverride() {
   return (
     <PhotoFigure
-      src="/images/modules/hero-dbw.webp"
+      src="/images/modules/gcs-render.webp"
       badge="MANUAL RETAINED"
       foot="CREW CONTROLS ALWAYS AVAILABLE"
       callouts={[
@@ -171,7 +171,7 @@ export function BoltOn() {
       <img
         className={s.abs}
         style={{ left: "30%", width: "70%", bottom: "5%" }}
-        src="/images/modules/hero-dbw.webp"
+        src="/images/modules/dbw-block.webp"
         alt=""
         loading="lazy"
         decoding="async"

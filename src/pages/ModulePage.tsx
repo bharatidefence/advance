@@ -2,21 +2,15 @@ import { Fragment, useEffect } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { ArrowRight, ChevronLeft } from "lucide-react";
 import { Explorer } from "../components/module/Explorer";
-import { ModuleStage } from "../components/module/ModuleStage";
 import { Nav } from "../components/Nav";
 import { Reveal } from "../components/Reveal";
 import { HighlightVisual } from "../components/story/HighlightVisual";
 import { company } from "../data/content";
-import { models } from "../data/models";
 import { aside, explore } from "../data/moduleExplore";
 import { moduleStories, type StatDef } from "../data/moduleStories";
 import { modules, type ModuleId } from "../data/modules";
-import { useMediaQuery } from "../hooks/useMediaQuery";
 import { Closing } from "../sections/Closing";
 import styles from "./ModulePage.module.css";
-
-/** Second sticky tank only on wide layouts — mobile keeps a single hero model. */
-const WIDE_MODULE = "(min-width: 1100px)";
 
 type Picture = { src: string; alt: string };
 
@@ -30,18 +24,10 @@ const hero: Record<ModuleId, Picture> = {
 
 type Scene = { title: string; text: string; image: Picture };
 
+/** Scene photos must differ from the module hero — no repeated assets. */
 const scenes: Record<ModuleId, Scene[]> = {
   dbw: [],
-  hmps: [
-    {
-      title: "Live condition at the console.",
-      text: "HPMS converts analog engine and vehicle data into digital readings for real-time monitoring, enabling early fault detection and timely action. Available parameters vary by platform configuration.",
-      image: {
-        src: "/images/modules/hero-hmps.webp",
-        alt: "Tank with its monitored systems highlighted",
-      },
-    },
-  ],
+  hmps: [],
   aware: [
     {
       title: "One panoramic picture.",
@@ -62,16 +48,7 @@ const scenes: Record<ModuleId, Scene[]> = {
       },
     },
   ],
-  isr: [
-    {
-      title: "Eyes beyond the next ridge.",
-      text: "A vehicle-launched ISR drone enhances battlefield awareness through aerial surveillance, threat alerts, and airborne network relay. Availability depends on platform configuration.",
-      image: {
-        src: "/images/modules/isr-drone.webp",
-        alt: "The SENTINEL ISR quadcopter drone",
-      },
-    },
-  ],
+  isr: [],
 };
 
 function formatStat(s: StatDef) {
@@ -90,18 +67,9 @@ function Emphasis({ text }: { text: string }) {
   );
 }
 
-function modelFor(id: ModuleId) {
-  return id === "isr" ? models.drone : models.tank;
-}
-
-function modelLabel(id: ModuleId) {
-  return id === "isr" ? "ISR drone — drag to turn" : "SENTINEL tank — drag to turn";
-}
-
 export function ModulePage() {
   const { id } = useParams();
   const mod = modules.find((m) => m.id === id);
-  const wide = useMediaQuery(WIDE_MODULE);
 
   useEffect(() => {
     if (mod) document.title = `${mod.name} — ${company.product} · ${company.name}`;
@@ -115,7 +83,6 @@ export function ModulePage() {
   const extra = aside[mod.id];
   const next = modules[mod.index % modules.length];
   const number = String(mod.index).padStart(2, "0");
-  const src = modelFor(mod.id);
 
   return (
     <>
@@ -200,28 +167,9 @@ export function ModulePage() {
               </h2>
               <p className={styles.hint}>{exp.hint}</p>
             </div>
-            {wide ? (
-              <div className={styles.exploreGrid}>
-                <Explorer items={exp.items} />
-                <ModuleStage
-                  id={mod.id}
-                  eager
-                  className={styles.exploreModel}
-                  src={src}
-                  label={modelLabel(mod.id)}
-                />
-              </div>
-            ) : (
-              /* Sticky only while the explorer list scrolls — wrapper bounds the pin. */
-              <div className={styles.mobileExplore}>
-                <div className={styles.stickyModel}>
-                  <ModuleStage id={mod.id} eager src={src} label={modelLabel(mod.id)} />
-                </div>
-                <div className={styles.exploreSolo}>
-                  <Explorer items={exp.items} />
-                </div>
-              </div>
-            )}
+            <div className={styles.exploreSolo}>
+              <Explorer items={exp.items} />
+            </div>
           </div>
         </section>
 

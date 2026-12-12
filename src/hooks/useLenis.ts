@@ -52,20 +52,8 @@ export function useLenis(enabled = true) {
     };
     phone.addEventListener("change", syncOpts);
 
-    // Keyboard open + Lenis lerp fights the browser's scroll-into-view → form jitter.
-    const isField = (el: EventTarget | null) =>
-      el instanceof HTMLElement && el.matches("input, textarea, select, [role='combobox']");
-
-    const onFocusIn = (e: FocusEvent) => {
-      if (isField(e.target)) lenis.stop();
-    };
-    const onFocusOut = () => {
-      requestAnimationFrame(() => {
-        if (!isField(document.activeElement)) lenis.start();
-      });
-    };
-    document.addEventListener("focusin", onFocusIn);
-    document.addEventListener("focusout", onFocusOut);
+    // Do NOT lenis.stop() on input focus — stop() preventDefaults touchmove and
+    // traps the page so you cannot scroll away from the contact form on iPhone.
 
     const ticker = (time: number) => {
       lenis.raf(time * 1000);
@@ -78,8 +66,6 @@ export function useLenis(enabled = true) {
 
     return () => {
       phone.removeEventListener("change", syncOpts);
-      document.removeEventListener("focusin", onFocusIn);
-      document.removeEventListener("focusout", onFocusOut);
       gsap.ticker.remove(ticker);
       lenis.destroy();
       if (lenisInstance === lenis) lenisInstance = null;
