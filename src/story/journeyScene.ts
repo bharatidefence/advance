@@ -665,11 +665,13 @@ export function createJourney(
     last = now;
     frameN++;
 
-    // Sticky pin dies once Promise reaches the top — clean handoff into Modular / Platforms.
+    // Sticky pin dies as Promise approaches — earlier on phone so the full-viewport
+    // stage does not linger as a fullscreen takeover over the next sections.
     const rect = section.getBoundingClientRect();
     const pinH = pin.clientHeight || 1;
     const promiseTop = promiseEl?.getBoundingClientRect().top ?? Infinity;
-    const nextInView = promiseTop <= 0;
+    const handoff = layout.narrow ? window.innerHeight * 0.35 : 0;
+    const nextInView = promiseTop <= handoff;
     const pinActive =
       !nextInView && rect.top < window.innerHeight && rect.bottom > pinH * 0.05;
 

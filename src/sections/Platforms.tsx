@@ -8,23 +8,19 @@ import styles from "./Platforms.module.css";
 
 gsap.registerPlugin(ScrollTrigger);
 
-/** Kill the journey sticky pin so chapter UI cannot paint over this section. */
-function setJourneyPinHidden(hidden: boolean) {
+/**
+ * Only kill the journey sticky pin when Platforms is near the viewport.
+ * Never force-show it — journeyScene owns reactivation. Restoring here while
+ * Promise is still on screen made mobile scroll flash a full-screen sticky stage.
+ */
+function hideJourneyPin() {
   const journeyPin = document.querySelector<HTMLElement>("#top [data-pin]");
-  if (!journeyPin) return;
-  if (hidden) {
-    journeyPin.setAttribute("data-inactive", "");
-    journeyPin.style.display = "none";
-    journeyPin.style.visibility = "hidden";
-    journeyPin.style.opacity = "0";
-    journeyPin.style.pointerEvents = "none";
-  } else {
-    journeyPin.removeAttribute("data-inactive");
-    journeyPin.style.display = "";
-    journeyPin.style.visibility = "";
-    journeyPin.style.opacity = "";
-    journeyPin.style.pointerEvents = "";
-  }
+  if (!journeyPin || journeyPin.hasAttribute("data-inactive")) return;
+  journeyPin.setAttribute("data-inactive", "");
+  journeyPin.style.display = "none";
+  journeyPin.style.visibility = "hidden";
+  journeyPin.style.opacity = "0";
+  journeyPin.style.pointerEvents = "none";
 }
 
 export function Platforms() {
@@ -44,7 +40,8 @@ export function Platforms() {
 
     const syncJourneyHide = () => {
       const top = section.getBoundingClientRect().top;
-      setJourneyPinHidden(top < window.innerHeight * 0.99);
+      // Hide early so the sticky full-viewport stage cannot cover Platforms.
+      if (top < window.innerHeight * 0.99) hideJourneyPin();
     };
 
     syncJourneyHide();
@@ -55,7 +52,6 @@ export function Platforms() {
       return () => {
         window.removeEventListener("scroll", syncJourneyHide);
         window.removeEventListener("resize", syncJourneyHide);
-        setJourneyPinHidden(false);
       };
     }
 
@@ -97,18 +93,22 @@ export function Platforms() {
       };
     });
 
-    // Phone: scrub without pin — keeps the right→left motion, no empty blue band.
+    // Phone: scrub without pin. Start ONLY once the section is actually on screen
+    // (not at 80% — that shifted T-72/T-90 off before Platforms was readable).
     mm.add("(max-width: 820px)", () => {
+      gsap.set(track, { x: 0 });
       const tween = gsap.fromTo(
         track,
         { x: 0 },
         {
           x: () => -distancePhone(),
           ease: "none",
+          immediateRender: false,
           scrollTrigger: {
             trigger: section,
-            start: "top 80%",
-            end: "bottom top",
+            // Progress stays 0 until the section top sits near the top of the phone.
+            start: "top 18%",
+            end: () => `+=${distancePhone()}`,
             scrub: 0.55,
             invalidateOnRefresh: true,
             fastScrollEnd: true,
@@ -153,7 +153,6 @@ export function Platforms() {
       window.removeEventListener("load", refresh);
       imgs.forEach((img) => img.removeEventListener("load", refresh));
       ro?.disconnect();
-      setJourneyPinHidden(false);
       mm.revert();
     };
   }, [reduced]);

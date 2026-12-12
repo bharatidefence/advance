@@ -133,13 +133,19 @@ export function TankJourney({ ready }: TankJourneyProps) {
   }, []);
 
   // Lock pin height in px — iOS toolbar toggles change innerHeight and shake sticky layout.
+  // On phone use the visible viewport only (no Math.max with innerHeight) so scrolling
+  // does not inflate the sticky stage into a taller-than-screen "fullscreen" panel.
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
     let width = window.innerWidth;
     const lock = () => {
-      const h = Math.round(window.visualViewport?.height || window.innerHeight);
-      section.style.setProperty("--pin-h", `${Math.max(h, window.innerHeight)}px`);
+      const vv = Math.round(window.visualViewport?.height || window.innerHeight);
+      const phone = window.matchMedia("(max-width: 820px)").matches;
+      section.style.setProperty(
+        "--pin-h",
+        `${phone ? vv : Math.max(vv, window.innerHeight)}px`,
+      );
     };
     lock();
     const onResize = () => {
@@ -149,9 +155,11 @@ export function TankJourney({ ready }: TankJourneyProps) {
     };
     window.addEventListener("resize", onResize, { passive: true });
     window.addEventListener("orientationchange", lock, { passive: true });
+    window.visualViewport?.addEventListener("resize", lock, { passive: true });
     return () => {
       window.removeEventListener("resize", onResize);
       window.removeEventListener("orientationchange", lock);
+      window.visualViewport?.removeEventListener("resize", lock);
     };
   }, []);
 
