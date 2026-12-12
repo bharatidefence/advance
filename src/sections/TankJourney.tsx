@@ -6,6 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { company, credibility, heroBadges } from "../data/content";
 import { modules, type ModuleDef, type ModuleId } from "../data/modules";
 import { moduleStories } from "../data/moduleStories";
+import { getLenis } from "../hooks/useLenis";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 import { cn } from "../lib/cn";
 import { CALLOUTS, COLUMN_SIDE, calloutsFor, healthById, type Callout } from "../story/callouts";
@@ -133,7 +134,9 @@ export function TankJourney({ ready }: TankJourneyProps) {
     if (!section) return;
     const unit = section.querySelector<HTMLElement>("[data-pin]")?.clientHeight ?? window.innerHeight;
     const top = window.scrollY + section.getBoundingClientRect().top + chapterScrollUnit(c) * unit;
-    window.scrollTo({ top, behavior: reduced ? "auto" : "smooth" });
+    const lenis = getLenis();
+    if (lenis) lenis.scrollTo(top, { immediate: reduced, force: true });
+    else window.scrollTo({ top, behavior: reduced ? "auto" : "smooth" });
   };
 
   return (
