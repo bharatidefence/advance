@@ -58,19 +58,35 @@
 .menu {
   background: linear-gradient(135deg, rgba(34, 34, 36, 0.97), rgba(16, 16, 18, 0.97));
   position: absolute;
-  z-index: 20;
-  top: calc(100% + 0.5rem);
+  z-index: 40;
+  top: auto;
+  bottom: calc(100% + 0.45rem);
   left: 0;
   right: 0;
   margin: 0;
   padding: 0.4rem;
   list-style: none;
-  border-radius: 20px;
+  border-radius: 16px;
+  max-height: min(16.5rem, 42vh);
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   box-shadow:
     inset 0 0 24px rgba(255, 255, 255, 0.06),
     0 24px 48px rgba(0, 0, 0, 0.45);
-  transform-origin: top center;
+  transform-origin: bottom center;
   animation: menuIn 0.18s var(--ease-out);
+}
+
+@media (min-width: 821px) {
+  .menu {
+    top: calc(100% + 0.5rem);
+    bottom: auto;
+    max-height: min(18rem, 50vh);
+    border-radius: 20px;
+    transform-origin: top center;
+  }
 }
 
 /* Menu keeps a soft glass rim; the closed trigger matches plain inputs. */
@@ -157,7 +173,16 @@
 @keyframes menuIn {
   from {
     opacity: 0;
-    transform: translateY(-4px) scale(0.98);
+    transform: translateY(4px) scale(0.98);
+  }
+}
+
+@media (min-width: 821px) {
+  @keyframes menuIn {
+    from {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+    }
   }
 }
 
