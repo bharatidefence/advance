@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { GlassSelect } from "../components/GlassSelect";
 import { Reveal } from "../components/Reveal";
-import { company } from "../data/content";
+import { company, contact } from "../data/content";
 import { modules } from "../data/modules";
 import styles from "./Closing.module.css";
 
@@ -192,14 +192,20 @@ export function Closing({ wide = false }: { wide?: boolean }) {
       <div className={`${wide ? "container-wide" : "container"} ${styles.grid}`}>
         <div className={styles.intro}>
           <Reveal>
-            <p className="eyebrow">Next step</p>
-            <h2 className={styles.headline}>Ready when you are.</h2>
-            <p className={styles.body}>
-              Talk to BDIL about fitting SENTINEL on your armour fleet.
-            </p>
+            <p className="eyebrow">{contact.eyebrow}</p>
+            <h2 className={styles.headline}>{contact.headline}</h2>
+            <p className={styles.body}>{contact.body}</p>
           </Reveal>
 
           <Reveal delay={0.08}>
+            <div className={styles.ctaRow}>
+              <a className={styles.cta} href={`mailto:${company.email}`}>
+                {contact.emailLabel}
+              </a>
+              <a className={styles.ctaGhost} href={`tel:${company.phone.replace(/\s/g, "")}`}>
+                {contact.callLabel}
+              </a>
+            </div>
             <dl className={styles.details}>
               <div>
                 <dt>Email</dt>

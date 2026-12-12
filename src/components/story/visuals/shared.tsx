@@ -84,6 +84,74 @@ export function Tile({ tone = "dark", frameRef, children }: TileProps) {
   );
 }
 
+type Callout = {
+  label: string;
+  /** Percent position inside the frame. */
+  x: number;
+  y: number;
+  /** Optional second line under the label. */
+  sub?: string;
+};
+
+type PhotoFigureProps = {
+  src: string;
+  alt?: string;
+  tone?: "dark" | "light";
+  fit?: "cover" | "contain";
+  /** Soft wash so labels stay readable on busy photos. */
+  veil?: boolean;
+  callouts?: Callout[];
+  badge?: string;
+  foot?: string;
+  frameRef?: RefObject<HTMLDivElement | null>;
+  children?: ReactNode;
+};
+
+/**
+ * Product-first figure: real asset + sparse callouts.
+ * Pattern used by defense hardware pages (e.g. ZeroMark): show the thing,
+ * mark what was added — do not invent a fake operator UI.
+ */
+export function PhotoFigure({
+  src,
+  alt = "",
+  tone = "light",
+  fit = "cover",
+  veil = true,
+  callouts = [],
+  badge,
+  foot,
+  frameRef,
+  children,
+}: PhotoFigureProps) {
+  return (
+    <Tile tone={tone} frameRef={frameRef}>
+      <img
+        className={cx(s.photo, fit === "contain" && s.photoContain)}
+        src={src}
+        alt={alt}
+        loading="lazy"
+        decoding="async"
+      />
+      {veil ? <div className={s.photoVeil} /> : null}
+      {children}
+      {callouts.map((c) => (
+        <span
+          key={`${c.label}-${c.x}-${c.y}`}
+          className={s.photoCallout}
+          style={{ left: `${c.x}%`, top: `${c.y}%` }}
+        >
+          <i />
+          <b>{c.label}</b>
+          {c.sub ? <em>{c.sub}</em> : null}
+        </span>
+      ))}
+      {badge ? <Tag at="tl">{badge}</Tag> : null}
+      {foot ? <Tag at="bl">{foot}</Tag> : null}
+    </Tile>
+  );
+}
+
 type TagProps = { at: "tl" | "tr" | "bl" | "br"; children: ReactNode; className?: string };
 export function Tag({ at, children, className }: TagProps) {
   return <span className={cx(s.tag, s[at], className)}>{children}</span>;

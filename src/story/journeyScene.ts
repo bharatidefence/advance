@@ -200,7 +200,8 @@ export function createJourney(
 
   // Lock square is a CSS2D child of the threat drone — same 3D transform, no screen-space drift.
   const labelRenderer = new CSS2DRenderer();
-  labelRenderer.domElement.style.cssText = "position:absolute;inset:0;pointer-events:none;overflow:hidden;";
+  labelRenderer.domElement.style.cssText =
+    "position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;";
   pin.appendChild(labelRenderer.domElement);
   const reticleObj = new CSS2DObject(reticle);
   reticleObj.center.set(0.5, 0.5);
@@ -634,13 +635,39 @@ export function createJourney(
     raf = requestAnimationFrame(tick);
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
+
+    // Sticky pin dies once Promise reaches the top — clean handoff into Modular / Platforms.
+    const rect = section.getBoundingClientRect();
+    const pinH = pin.clientHeight || 1;
+    const promiseTop =
+      document.getElementById("promise")?.getBoundingClientRect().top ?? Infinity;
+    const nextInView = promiseTop <= 0;
+    const pinActive =
+      !nextInView && rect.top < window.innerHeight && rect.bottom > pinH * 0.05;
+
+    if (pinActive) {
+      pin.removeAttribute("data-inactive");
+      pin.style.display = "";
+      pin.style.visibility = "";
+      pin.style.opacity = "";
+      pin.style.background = "";
+      pin.style.pointerEvents = "";
+    } else {
+      pin.setAttribute("data-inactive", "");
+      pin.style.display = "none";
+      pin.style.visibility = "hidden";
+      pin.style.opacity = "0";
+      pin.style.background = "";
+      pin.style.pointerEvents = "none";
+    }
+    visible = pinActive;
     if (!visible) return;
+
     const time = state.reduced ? 0 : now / 1000;
     const narrow = layout.narrow;
 
     // Scroll progress, eased so the tank glides instead of snapping to each wheel notch.
-    const rect = section.getBoundingClientRect();
-    const unit = pin.clientHeight || 1;
+    const unit = pinH;
     const target = THREE.MathUtils.clamp(-rect.top / unit, 0, TOTAL);
     u = u < 0 || state.reduced ? target : THREE.MathUtils.damp(u, target, SCROLL_DAMP, dt);
 
@@ -704,7 +731,10 @@ export function createJourney(
         const k = state.reduced ? 1 : Math.max(statProg[c], smooth(0.55, 1, vis));
         statProg[c] = k;
         statEls[c].forEach((s) => {
-          const text = `${s.dataset.prefix ?? ""}${Math.round(Number(s.dataset.value) * k)}${s.dataset.suffix ?? ""}`;
+          const fixed = s.dataset.text;
+          const text = fixed
+            ? fixed
+            : `${s.dataset.prefix ?? ""}${Math.round(Number(s.dataset.value) * k)}${s.dataset.suffix ?? ""}`;
           if (statText.get(s) !== text) {
             statText.set(s, text);
             s.textContent = text;
@@ -815,9 +845,10 @@ export function createJourney(
     cards.forEach((rt) => {
       const { def } = rt;
       const h = holds[def.chapter];
-      const out = 1 - smooth(0.93, 1, h);
-      const draw = showCards ? smooth(def.at, def.at + 0.08, h) * out : 0;
-      const a = showCards ? smooth(def.at + 0.03, def.at + 0.1, h) * out : 0;
+      // Same gate as chapter copy — when "(04) NSVT…" is on screen, cards are too.
+      const vis = chapterVis(def.chapter, u);
+      const draw = showCards ? smooth(def.at, def.at + 0.18, vis) : 0;
+      const a = showCards ? smooth(def.at, def.at + 0.2, vis) : 0;
       rt.alpha = a;
 
       if (def.kind === "feed") {
@@ -948,13 +979,16 @@ export function createJourney(
 
   const io = new IntersectionObserver(
     ([entry]) => {
-      visible = entry.isIntersecting;
-      // Drop the sticky compositor layer when the journey leaves the viewport so
-      // later sections (Platforms GSAP pin, etc.) cannot paint underneath it.
-      pin.style.visibility = visible ? "" : "hidden";
-      pin.style.pointerEvents = visible ? "" : "none";
+      if (!entry.isIntersecting) {
+        visible = false;
+        pin.setAttribute("data-inactive", "");
+        pin.style.display = "none";
+        pin.style.visibility = "hidden";
+        pin.style.opacity = "0";
+        pin.style.pointerEvents = "none";
+      }
     },
-    { rootMargin: "40px" },
+    { rootMargin: "0px" },
   );
   io.observe(section);
 

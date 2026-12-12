@@ -1,35 +1,33 @@
 import type { ComponentType } from "react";
-import type { HighlightDef } from "../../data/moduleStories";
-import { AutoRoute, BoltOn, RemoteDrive } from "./visuals/DbwVisuals";
+import type { HighlightVisualId } from "../../data/moduleStories";
+import { BoltOn, ManualOverride, RemoteDrive } from "./visuals/DbwVisuals";
 import { CoverageFallback, NightDetect, OfflineEdge } from "./visuals/AwareVisuals";
 import { AnalogToDigital, SocketTap, ThresholdAlert } from "./visuals/HmpsVisuals";
-import { DayThermal, HopWaterfall, ReturnMap } from "./visuals/IsrVisuals";
-import { EngagementLog, LeadAngle, TwoStep } from "./visuals/NsvtVisuals";
+import { AerialIsr, DataRelay, ThreatCue } from "./visuals/IsrVisuals";
+import { FailSafe, GunLay, TwoStep } from "./visuals/NsvtVisuals";
 import s from "./visuals/visuals.module.css";
 
-type Icon = HighlightDef["icon"];
-
-/** Each highlight is shown as a working display built from the project's own imagery. */
-const visuals: Record<Icon, ComponentType> = {
-  remote: RemoteDrive,
-  bot: AutoRoute,
-  bolt: BoltOn,
-  gauge: AnalogToDigital,
-  bell: ThresholdAlert,
-  plug: SocketTap,
-  eye: CoverageFallback,
-  moon: NightDetect,
-  chip: OfflineEdge,
-  zap: LeadAngle,
-  user: TwoStep,
-  log: EngagementLog,
-  thermal: DayThermal,
-  lock: HopWaterfall,
-  home: ReturnMap,
+/** One working display per highlight — keyed to the claim, not a generic icon. */
+const visuals: Record<HighlightVisualId, ComponentType> = {
+  "remote-drive": RemoteDrive,
+  "manual-override": ManualOverride,
+  "bolt-on": BoltOn,
+  "analog-digital": AnalogToDigital,
+  "threshold-alert": ThresholdAlert,
+  "socket-tap": SocketTap,
+  "coverage-360": CoverageFallback,
+  "edge-ai": OfflineEdge,
+  "night-detect": NightDetect,
+  "gun-lay": GunLay,
+  "two-step": TwoStep,
+  "fail-safe": FailSafe,
+  "aerial-isr": AerialIsr,
+  "threat-cue": ThreatCue,
+  "data-relay": DataRelay,
 };
 
-export function HighlightVisual({ icon }: { icon: Icon }) {
-  const Visual = visuals[icon];
+export function HighlightVisual({ visual }: { visual: HighlightVisualId }) {
+  const Visual = visuals[visual];
   return (
     <div className={s.wrap} aria-hidden="true">
       <Visual />

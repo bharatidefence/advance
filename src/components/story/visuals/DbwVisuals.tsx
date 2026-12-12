@@ -1,30 +1,13 @@
 import { useRef } from "react";
-import { Tag, Tile, W, H, box, clamp, cx, lerp, useFrame } from "./shared";
+import { PhotoFigure, Tag, Tile, W, H, box, clamp, cx, lerp, useFrame } from "./shared";
 import s from "./visuals.module.css";
 
 /* ------------------------------------------------------------------ */
 /* Remote drive: ground control station → tank, with live telemetry     */
 /* ------------------------------------------------------------------ */
 export function RemoteDrive() {
-  const speed = useRef<HTMLSpanElement>(null);
-  const gear = useRef<HTMLSpanElement>(null);
-  const steer = useRef<HTMLSpanElement>(null);
-  const lat = useRef<HTMLSpanElement>(null);
-  const tankRef = useRef<HTMLImageElement>(null);
-
-  const frame = useFrame((t) => {
-    const v = 14 + 11 * Math.sin(t * 0.7) + 3 * Math.sin(t * 2.1);
-    const g = v < 9 ? 1 : v < 17 ? 2 : v < 24 ? 3 : 4;
-    const st = 9 * Math.sin(t * 0.9 + 0.6);
-    if (speed.current) speed.current.textContent = `${Math.max(0, v).toFixed(0)}`;
-    if (gear.current) gear.current.textContent = `${g}`;
-    if (steer.current) steer.current.textContent = `${st >= 0 ? "R" : "L"} ${Math.abs(st).toFixed(0)}°`;
-    if (lat.current) lat.current.textContent = `${(11 + 2 * Math.sin(t * 3.1)).toFixed(0)} ms`;
-    if (tankRef.current) tankRef.current.style.transform = `translateX(${Math.sin(t * 0.7) * 1.5}px)`;
-  }, 3);
-
   return (
-    <Tile tone="light" frameRef={frame}>
+    <Tile tone="light">
       <div className={s.gridBg} />
       <img
         className={s.abs}
@@ -33,7 +16,6 @@ export function RemoteDrive() {
         alt=""
         loading="lazy"
         decoding="async"
-        ref={tankRef}
       />
       <img
         className={cx(s.abs, s.card)}
@@ -48,21 +30,11 @@ export function RemoteDrive() {
         <circle className={s.linkDot} cx={118} cy={96} r={2.6} />
         <circle className={s.linkDot} cx={150} cy={112} r={2.6} />
       </svg>
-      <Tag at="tl">GCS-MOD1</Tag>
+      <Tag at="tl">OPERATOR CONSOLE</Tag>
       <Tag at="tr">
-        <span className={s.ok}>●</span> LINK <span ref={lat}>11 ms</span>
+        <span className={s.ok}>●</span> LINK LIVE
       </Tag>
-      <div className={s.readouts}>
-        <span>
-          SPEED <b ref={speed}>0</b> <em>km/h</em>
-        </span>
-        <span>
-          GEAR <b ref={gear}>1</b>
-        </span>
-        <span>
-          STEER <b ref={steer}>R 0°</b>
-        </span>
-      </div>
+      <Tag at="bl">COMMANDS THE EXISTING CONTROLS</Tag>
     </Tile>
   );
 }
@@ -167,6 +139,23 @@ export function AutoRoute() {
       </Tag>
       <Tag at="bl">LIDAR · OBSTACLE AVOIDANCE</Tag>
     </Tile>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Manual override: crew station still drives the same controls         */
+/* ------------------------------------------------------------------ */
+export function ManualOverride() {
+  return (
+    <PhotoFigure
+      src="/images/modules/hero-dbw.webp"
+      badge="MANUAL RETAINED"
+      foot="CREW CONTROLS ALWAYS AVAILABLE"
+      callouts={[
+        { label: "Existing controls", sub: "Steer · brake · gears", x: 62, y: 58 },
+        { label: "Crew can take over", sub: "Overrides remote at any time", x: 28, y: 78 },
+      ]}
+    />
   );
 }
 

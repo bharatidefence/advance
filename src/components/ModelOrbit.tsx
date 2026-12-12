@@ -13,6 +13,8 @@ type ModelOrbitProps = {
   className?: string;
   /** Start WebGL immediately instead of waiting for intersection. */
   eager?: boolean;
+  /** Hide the drag caption (when a parent HUD already explains the stage). */
+  showHint?: boolean;
 };
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -52,8 +54,14 @@ function fitModel(model: THREE.Object3D, targetSize = 1.7) {
   return grounded.getSize(new THREE.Vector3()).y || targetSize * 0.5;
 }
 
-/** Full-bleed-friendly GLB viewer: drag to orbit, scroll to zoom. Starts only when on-screen. */
-export function ModelOrbit({ src, label, className, eager = false }: ModelOrbitProps) {
+/** Full-bleed-friendly GLB viewer: drag to orbit. Starts only when on-screen. */
+export function ModelOrbit({
+  src,
+  label,
+  className,
+  eager = false,
+  showHint = true,
+}: ModelOrbitProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState("Loading…");
@@ -104,6 +112,7 @@ export function ModelOrbit({ src, label, className, eager = false }: ModelOrbitP
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
     controls.enablePan = false;
+    controls.enableZoom = false;
     controls.minDistance = 1.0;
     controls.maxDistance = 10;
     controls.target.set(0, 0.45, 0);
@@ -191,7 +200,7 @@ export function ModelOrbit({ src, label, className, eager = false }: ModelOrbitP
     >
       <div ref={hostRef} className={styles.canvas} />
       {status ? <p className={styles.status}>{status}</p> : null}
-      <p className={styles.hint}>Drag to turn · scroll to zoom</p>
+      {showHint ? <p className={styles.hint}>Drag to turn</p> : null}
     </div>
   );
 }

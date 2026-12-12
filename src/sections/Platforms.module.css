@@ -1,12 +1,14 @@
 .section {
+  /* No isolation/transform here — GSAP pinType:fixed needs a clean containing block */
   position: relative;
-  z-index: 2;
-  isolation: isolate;
+  z-index: 50;
   border-top: 1px solid var(--color-line);
   background: var(--color-surface-blue);
+  background-color: var(--color-surface-blue);
 }
 
-/* Pinned viewport: header + one-line strip, full screen while scrolling */
+/* Pinned viewport: header + one-line strip, full screen while scrolling.
+   No transform/filter on ancestors — GSAP needs a clean fixed pin. */
 .pin {
   position: relative;
   height: 100vh;
@@ -17,6 +19,7 @@
   overflow: hidden;
   padding-block: clamp(1.25rem, 4vh, 3rem);
   gap: clamp(1rem, 3vh, 2rem);
+  background: var(--color-surface-blue);
 }
 
 .pinStatic {
@@ -29,12 +32,12 @@
   margin-top: 0.85rem;
   font-size: var(--text-section);
   letter-spacing: -0.03em;
-  max-width: 14ch;
+  max-width: 16ch;
 }
 
 .body {
   margin-top: 1rem;
-  max-width: 28rem;
+  max-width: 36rem;
   color: var(--color-muted);
   font-size: var(--text-sub);
   line-height: 1.4;
@@ -64,7 +67,8 @@
     var(--gutter),
     calc((100vw - var(--page-wide)) / 2 + var(--gutter))
   );
-  padding-inline-end: var(--gutter);
+  /* Extra end room so the last card can finish at the right edge while pinned */
+  padding-inline-end: max(var(--gutter), 28vw);
   will-change: transform;
 }
 
@@ -76,8 +80,8 @@
 .tile {
   position: relative;
   display: block;
-  /* Width capped by both viewport width and height so the strip never overflows the screen */
-  width: clamp(240px, min(40vw, calc((100vh - 300px) * 1.333)), 560px);
+  /* Large enough that 3 cards still need a horizontal scrub on desktop */
+  width: clamp(260px, min(48vw, calc((100vh - 280px) * 1.333)), 620px);
   aspect-ratio: 4 / 3;
   overflow: hidden;
   padding: 0;

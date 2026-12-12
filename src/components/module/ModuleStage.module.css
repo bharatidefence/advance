@@ -1,0 +1,318 @@
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 18rem;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.model {
+  width: 100%;
+  height: 100%;
+  min-height: inherit;
+  aspect-ratio: 5 / 4;
+}
+
+.chrome {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0.85rem;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  color: var(--color-muted);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.mode {
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  color: var(--color-ink);
+  text-transform: uppercase;
+  font-size: 0.68rem;
+}
+
+.sep {
+  width: 1px;
+  height: 0.75rem;
+  background: rgba(17, 17, 17, 0.18);
+}
+
+.top b {
+  color: var(--color-ink);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.warn {
+  margin-left: auto;
+  color: transparent;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+}
+
+.warn[data-on="1"] {
+  color: var(--color-saffron);
+}
+
+.hold {
+  margin-left: auto;
+  font-weight: 650;
+  color: var(--color-saffron);
+  letter-spacing: 0.03em;
+}
+
+.dock {
+  align-self: stretch;
+  padding: 0.7rem 0.85rem 0.75rem;
+  background: linear-gradient(
+    to top,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(255, 255, 255, 0.78) 70%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+.dockLabel {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 620;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+}
+
+.dockIndex {
+  display: inline-block;
+  margin-right: 0.45rem;
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  color: var(--color-ocean);
+  font-variant-numeric: tabular-nums;
+  vertical-align: 0.05em;
+}
+
+.dockHint {
+  margin: 0.35rem 0 0;
+  font-size: 0.72rem;
+  color: var(--color-muted);
+}
+
+.pips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.55rem;
+}
+
+.pip {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 999px;
+  background: rgba(17, 17, 17, 0.16);
+}
+
+.pipOn {
+  width: 1.15rem;
+  background: var(--color-ocean);
+}
+
+.chip {
+  padding: 0.22rem 0.45rem;
+  border: 1px solid rgba(17, 17, 17, 0.1);
+  background: rgba(255, 255, 255, 0.55);
+  font-size: 0.65rem;
+  font-weight: 560;
+  letter-spacing: 0.03em;
+  color: var(--color-muted);
+}
+
+.chipOn {
+  border-color: var(--color-ink);
+  background: var(--color-white);
+  color: var(--color-ink);
+  font-weight: 650;
+}
+
+.vitals {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem 1rem;
+}
+
+.vitals li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.65rem;
+  letter-spacing: 0.04em;
+  color: var(--color-muted);
+}
+
+.vitals b {
+  font-size: 0.95rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Soft radar — lines only, no opaque panels */
+.radar {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: min(70%, 20rem);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+.radar > span {
+  position: absolute;
+  inset: 12%;
+  border: 1px solid rgba(8, 126, 164, 0.35);
+  border-radius: 50%;
+}
+
+.radar > span:nth-child(2) {
+  inset: 28%;
+}
+
+.sweep {
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(8, 126, 164, 0.22),
+    rgba(8, 126, 164, 0) 50deg,
+    transparent 360deg
+  );
+  transform-origin: center;
+}
+
+/* NSVT track marker */
+.track {
+  position: absolute;
+  width: 1.75rem;
+  height: 1.75rem;
+  translate: -50% -50%;
+}
+
+.track i {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--color-ink);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.track i::before,
+.track i::after {
+  content: "";
+  position: absolute;
+  background: var(--color-ink);
+}
+
+.track i::before {
+  left: 50%;
+  top: -0.2rem;
+  bottom: -0.2rem;
+  width: 1px;
+  translate: -50% 0;
+}
+
+.track i::after {
+  top: 50%;
+  left: -0.2rem;
+  right: -0.2rem;
+  height: 1px;
+  translate: 0 -50%;
+}
+
+/* ISR feed — single small inset, not a card stack */
+.feed {
+  position: absolute;
+  top: 2.6rem;
+  right: 0.85rem;
+  width: min(34%, 8.5rem);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid rgba(17, 17, 17, 0.2);
+}
+
+.feed img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.feed span {
+  position: absolute;
+  left: 0.35rem;
+  bottom: 0.3rem;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+
+.feedIr img {
+  filter: contrast(1.3) saturate(0.2) hue-rotate(150deg) brightness(1.05);
+}
+
+@media (max-width: 720px) {
+  .stage,
+  .model {
+    aspect-ratio: 1 / 1;
+    min-height: 17rem;
+  }
+
+  .vitals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .feed {
+    width: min(40%, 7.5rem);
+  }
+}
+
+@media (max-width: 520px) {
+  .chrome {
+    padding: 0.65rem;
+  }
+
+  .top .sep:nth-of-type(2),
+  .top .sep:nth-of-type(2) + span {
+    display: none;
+  }
+
+  .hold {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sweep {
+    animation: none;
+  }
+}

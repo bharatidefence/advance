@@ -6,47 +6,36 @@ import { usePrefersReducedMotion } from "./usePrefersReducedMotion";
 
 gsap.registerPlugin(ScrollTrigger);
 
+/** Live Lenis instance for hash scrolling / ScrollTrigger-friendly jumps. */
+let lenisInstance: Lenis | null = null;
+
+export function getLenis() {
+  return lenisInstance;
+}
+
 export function useLenis(enabled = true) {
   const reducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
     if (reducedMotion || !enabled) return;
 
-    // Per-frame lerp scroll, matched to the earlier / Pixelismo feel (0.085 / 0.9).
+    // Snappier wheel response so one flick covers a chapter's card cascade.
     const lenis = new Lenis({
-      lerp: 0.085,
-      wheelMultiplier: 0.9,
+      lerp: 0.1,
+      wheelMultiplier: 1.2,
       smoothWheel: true,
-      touchMultiplier: 1.2,
+      touchMultiplier: 1.35,
       autoRaf: false,
     });
+    lenisInstance = lenis;
 
     if (!window.location.hash) {
       lenis.scrollTo(0, { immediate: true });
     }
 
-    // Keep GSAP pins in sync with Lenis so Platforms doesn't pin under the sticky journey.
-    const scroller = document.documentElement;
-    ScrollTrigger.scrollerProxy(scroller, {
-      scrollTop(value) {
-        if (arguments.length) {
-          lenis.scrollTo(value as number, { immediate: true });
-        }
-        return lenis.scroll;
-      },
-      getBoundingClientRect() {
-        return {
-          top: 0,
-          left: 0,
-          width: window.innerWidth,
-          height: window.innerHeight,
-          right: window.innerWidth,
-          bottom: window.innerHeight,
-        };
-      },
-    });
-    ScrollTrigger.defaults({ scroller });
-
+    // Lenis scrolls the real window — do NOT scrollerProxy documentElement.
+    // Proxy + defaults({ scroller: html }) forced transform pins and froze the
+    // Platforms horizontal scrub (track stuck at end, pin never fixed).
     lenis.on("scroll", ScrollTrigger.update);
 
     const ticker = (time: number) => {
@@ -61,7 +50,7 @@ export function useLenis(enabled = true) {
     return () => {
       gsap.ticker.remove(ticker);
       lenis.destroy();
-      ScrollTrigger.defaults({ scroller: window });
+      if (lenisInstance === lenis) lenisInstance = null;
       ScrollTrigger.refresh();
     };
   }, [reducedMotion, enabled]);

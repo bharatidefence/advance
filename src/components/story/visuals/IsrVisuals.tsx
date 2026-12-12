@@ -1,8 +1,47 @@
 import { useId, useRef } from "react";
-import { H, Tag, ThermalDefs, Tile, W, clamp, cover, cx, lerp, smooth, useFrame } from "./shared";
+import { H, PhotoFigure, Tag, ThermalDefs, Tile, W, clamp, cover, cx, lerp, smooth, useFrame } from "./shared";
 import s from "./visuals.module.css";
 
 const T90 = "/images/India-OshoCorp-T90.jpg";
+
+/* ------------------------------------------------------------------ */
+/* Aerial ISR: day / thermal picture from beyond the next ridge         */
+/* ------------------------------------------------------------------ */
+export function AerialIsr() {
+  return <DayThermal />;
+}
+
+/* ------------------------------------------------------------------ */
+/* Threat cue: the aerial picture flags what the formation should see   */
+/* ------------------------------------------------------------------ */
+export function ThreatCue() {
+  return (
+    <PhotoFigure
+      src={T90}
+      tone="dark"
+      badge="FROM THE ISR DRONE"
+      foot="CUED TO THE FORMATION CONSOLE"
+      callouts={[{ label: "Threat flagged", sub: "Early warning to the formation", x: 52, y: 55 }]}
+    />
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Data relay: the drone bridges two platforms when ground link is weak */
+/* ------------------------------------------------------------------ */
+export function DataRelay() {
+  return (
+    <PhotoFigure
+      src="/images/modules/isr-drone.webp"
+      fit="contain"
+      tone="light"
+      veil={false}
+      badge="AIRBORNE RELAY"
+      foot="WHEN THE GROUND LINK IS WEAK"
+      callouts={[{ label: "Network hop", sub: "Extends the fleet link", x: 50, y: 82 }]}
+    />
+  );
+}
 
 /* ------------------------------------------------------------------ */
 /* Day and thermal: the same frame from the EO and the IR camera        */

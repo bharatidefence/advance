@@ -1,6 +1,51 @@
 import { useRef } from "react";
-import { Tag, Tile, W, H, cx, useFrame } from "./shared";
+import { PhotoFigure, Tag, Tile, W, H, cx, useFrame } from "./shared";
 import s from "./visuals.module.css";
+
+/* ------------------------------------------------------------------ */
+/* Remote laying: the existing roof gun, pointed from the console       */
+/* ------------------------------------------------------------------ */
+export function GunLay() {
+  return (
+    <PhotoFigure
+      src="/images/modules/hero-nsvt.webp"
+      badge="EXISTING NSVT"
+      foot="MOTORISED LAY FROM THE CONSOLE"
+      callouts={[{ label: "Laid from console", sub: "Azimuth + elevation", x: 68, y: 32 }]}
+    />
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Fail-safe: on link loss the weapon returns to a safe state           */
+/* ------------------------------------------------------------------ */
+export function FailSafe() {
+  const state = useRef<HTMLSpanElement>(null);
+  const frame = useFrame((t) => {
+    const lost = t % 8 >= 3.4 && t % 8 < 7;
+    if (state.current) {
+      state.current.textContent = lost ? "SAFE STATE" : "ON STATION";
+      state.current.className = lost ? s.ok : s.acc;
+    }
+  }, 5);
+
+  return (
+    <PhotoFigure
+      src="/images/modules/nsvt-gun.webp"
+      fit="contain"
+      tone="light"
+      veil={false}
+      badge="LINK LOSS RESPONSE"
+      foot="MANUAL OPERATION RETAINED"
+      frameRef={frame}
+      callouts={[{ label: "Returns to safe", sub: "When the link drops", x: 52, y: 78 }]}
+    >
+      <Tag at="tr">
+        WEAPON <span ref={state} className={s.acc}>ON STATION</span>
+      </Tag>
+    </PhotoFigure>
+  );
+}
 
 /* ------------------------------------------------------------------ */
 /* Faster than reaction: lead-angle solution on a bearing scope         */
@@ -133,53 +178,22 @@ export function LeadAngle() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Human in the loop: the operator's two-step authorisation             */
+/* Human in the loop: fire only after the operator authorises it        */
 /* ------------------------------------------------------------------ */
 export function TwoStep() {
   return (
-    <Tile>
-      <div className={s.feed}>
-        <div className={s.sky} />
-        <div className={s.drift}>
-          <img src="/images/modules/isr-drone.webp" alt="" loading="lazy" decoding="async" />
-          <div className={s.feedBox}>
-            <span>UAS · 94% · 812 m</span>
-          </div>
-        </div>
-        <div className={s.status}>
-          <span className={s.stAcq}>ACQUIRING</span>
-          <span className={s.stSlew}>SLEWING</span>
-          <span className={s.stOn}>ON TARGET</span>
-        </div>
-        <div className={s.logged}>✓ ENGAGEMENT LOGGED</div>
-      </div>
-      <div className={s.steps}>
-        <div className={cx(s.step, s.step1)}>
-          <i>1</i>
-          <span>
-            CONFIRM
-            <br />
-            TARGET
-          </span>
-          <b className={s.pair}>
-            <span className={s.s1A}>OPEN</span>
-            <span className={s.s1B}>✓ DONE</span>
-          </b>
-        </div>
-        <div className={cx(s.step, s.step2)}>
-          <i>2</i>
-          <span>
-            AUTHORISE
-            <br />
-            FIRE
-          </span>
-          <b className={s.pair}>
-            <span className={s.s2A}>LOCKED</span>
-            <span className={s.s2B}>ARMED</span>
-          </b>
-        </div>
-      </div>
-    </Tile>
+    <PhotoFigure
+      src="/images/modules/gcs-render.webp"
+      fit="contain"
+      tone="light"
+      veil={false}
+      badge="HUMAN IN THE LOOP"
+      foot="NO AUTONOMOUS FIRE"
+      callouts={[
+        { label: "1 · Confirm target", x: 30, y: 72 },
+        { label: "2 · Authorise fire", x: 70, y: 72 },
+      ]}
+    />
   );
 }
 

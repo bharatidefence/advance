@@ -1,4 +1,3 @@
-import { healthParams } from "./healthParams";
 import type { ModuleId } from "./modules";
 
 export type ExploreItem = {
@@ -25,252 +24,147 @@ export type AsideDef = {
 export const explore: Record<ModuleId, ExploreDef> = {
   dbw: {
     eyebrow: "The controls",
-    title: "Every control, motorised.",
-    hint: "Select a control to see how it works.",
+    title: "Full mobility from the console.",
+    hint: "Select a control group to see what the operator commands.",
     items: [
       {
-        label: "Engine",
-        title: "Start and stop from the console.",
-        text: "Relays and one servo motor start the engine. Signals come from the driver panel socket, so no wire is cut.",
-        facts: [
-          ["Result", "0 to 800 RPM idle · shutdown in 20 s"],
-        ],
+        label: "Steer + brake",
+        title: "Movement control.",
+        text: "Electromechanical actuators work the vehicle's existing steering and brake controls on command from the console.",
       },
       {
-        label: "Clutch",
-        title: "Held steady by a worm gear.",
-        text: "A high-torque motor presses the spring-loaded lever. The worm gear holds it in place for a consistent engagement.",
-        facts: [
-          ["Travel", "0° to 65°"],
-        ],
+        label: "Throttle + gears",
+        title: "Speed and gear control.",
+        text: "Throttle and gear selection follow console commands. Manual control overrides the system at any time.",
       },
       {
-        label: "Brake",
-        title: "The strongest motor in the kit.",
-        text: "It pulls the brake against its spring through the full range of travel.",
-        facts: [
-          ["Travel", "0° to 75°"],
-        ],
+        label: "Start / stop",
+        title: "Remote engine control.",
+        text: "The operator can start and stop the engine from standoff. No original wiring is cut.",
       },
       {
-        label: "Throttle",
-        title: "Smooth, even over rough ground.",
-        text: "The worm gear locks the throttle in place when the tank vibrates, so engine speed stays steady.",
-        facts: [
-          ["Travel", "0° to 60°"],
-        ],
-      },
-      {
-        label: "Steering",
-        title: "Left and right tracks, separately.",
-        text: "Two independent motors move the two steering levers through a cam mechanism.",
-        facts: [
-          ["Travel", "0° to 90° per lever"],
-        ],
-      },
-      {
-        label: "Gears",
-        title: "A gear only engages with the clutch down.",
-        text: "A stepper motor and screw rod shift gears. An encoder confirms the position, and an interlock blocks a shift unless the clutch is fully pressed.",
-        facts: [
-          ["Phase 1", "4th and 5th gear · above 1,600 RPM · 45 km/h"],
-          ["Phase 2", "6th and 7th gear · above 2,000 RPM · over 60 km/h"],
-        ],
-      },
-      {
-        label: "Turret",
-        title: "Fast to turn. Fine to aim.",
-        text: "A motor with a rotation encoder traverses the main gun turret. Elevation is controlled the same way.",
-        facts: [
-          ["Control", "Fine aim and rapid traverse"],
-        ],
+        label: "Optional autonomy",
+        title: "When configured.",
+        text: "Autonomy can be enabled as an option, depending on platform configuration and mission requirements.",
       },
     ],
   },
 
   hmps: {
-    eyebrow: "The readings",
-    title: "Thirteen vitals. All digital.",
-    hint: "Select a parameter to see how it is measured.",
-    items: healthParams.map((p) => ({
-      label: p.name,
-      title: p.name,
-      text: p.note,
-      facts: p.unit ? ([["Unit", p.unit]] as Array<[string, string]>) : undefined,
-    })),
+    eyebrow: "HPMS",
+    title: "Condition before fault.",
+    hint: "Select a reading group to see what reaches the console.",
+    items: [
+      {
+        label: "Live telemetry",
+        title: "Real-time at the console.",
+        text: "HPMS converts analog engine and vehicle data into digital readings for real-time monitoring.",
+      },
+      {
+        label: "Critical readings",
+        title: "Engine and fuel.",
+        text: "Coolant temperature, engine oil pressure, fuel level and battery voltage are among the readings available, depending on platform configuration.",
+      },
+      {
+        label: "Operator display",
+        title: "See problems early.",
+        text: "Operators see problems early and act before the mission is at risk.",
+      },
+    ],
   },
 
   aware: {
-    eyebrow: "The sensors",
-    title: "Six sensors. One view.",
-    hint: "Select a sensor to see what it covers.",
+    eyebrow: "The picture",
+    title: "Every direction. Day and night.",
+    hint: "Select a coverage layer.",
     items: [
       {
-        label: "CAM-01 · EO/IR PTZ",
-        title: "Long-range watch, day and night.",
-        text: "Sits on top of the commander's cupola and zooms in on small FPV drones when the AI asks.",
-        facts: [
-          ["Position", "Commander's cupola"],
-          ["View", "360°, continuous rotation"],
-          ["Range", "Long"],
-        ],
+        label: "Panoramic coverage",
+        title: "360° ground picture.",
+        text: "Day and thermal cameras fuse into one continuous panoramic view at the console.",
       },
       {
-        label: "CAM-02 · FLIR driver vision",
-        title: "See the road at night.",
-        text: "A forward thermal view for the driver or remote operator through darkness, dust and smoke.",
-        facts: [
-          ["Position", "Hull front"],
-          ["View", "About 60° forward"],
-          ["Range", "Medium"],
-        ],
+        label: "Day + thermal",
+        title: "Day and night imaging.",
+        text: "Thermal imaging keeps the picture when daylight ends.",
       },
       {
-        label: "CAM-03 · Wide-angle ×4",
-        title: "A safety bubble all the way round.",
-        text: "Four cameras stitch a continuous 360° view. The AI watches all four feeds at once.",
-        facts: [
-          ["Position", "Front, rear, left and right of the hull"],
-          ["View", "About 120° each"],
-          ["Range", "Short"],
-        ],
+        label: "Edge AI",
+        title: "Onboard detection and tracking.",
+        text: "AI detects and tracks ground and aerial activity at the edge, with no cloud link.",
       },
       {
-        label: "CAM-04 · Zoom CCTV",
-        title: "Look closer before acting.",
-        text: "The operator zooms in to check a suspicious object before anything is engaged.",
-        facts: [
-          ["Position", "Turret"],
-          ["View", "Adjustable zoom"],
-          ["Range", "Medium"],
-        ],
-      },
-      {
-        label: "LiDAR",
-        title: "Works when cameras cannot.",
-        text: "Laser ranging gives a 3D picture and detects obstacles in total darkness, heavy smoke or dust.",
-        facts: [
-          ["Position", "Hull-mounted"],
-          ["View", "Full sphere"],
-          ["Range", "Medium"],
-        ],
-      },
-      {
-        label: "Radar · optional",
-        title: "Wide, all-weather cover.",
-        text: "Detects fast aerial targets in any weather and cross-checks them with the cameras.",
-        facts: [
-          ["Position", "Commander's cupola"],
-          ["View", "360°"],
-          ["Range", "Wide"],
-        ],
+        label: "Overhead coverage",
+        title: "Optional sky cover.",
+        text: "An optional upward-facing sensor extends coverage to the sky above the vehicle.",
       },
     ],
   },
 
   nsvt: {
-    eyebrow: "The sequence",
-    title: "From sighting to shot, in seven steps.",
-    hint: "Select a step to see what happens.",
+    eyebrow: "NSVT Gun",
+    title: "Lay. Authorise. Fail-safe.",
+    hint: "Select a control principle.",
     items: [
       {
-        label: "AI tracking",
-        title: "The camera follows the drone.",
-        text: "The roof camera works out the drone's direction, height and speed, all the time.",
-        facts: [["Output", "Azimuth, elevation, speed"]],
+        label: "Remote laying",
+        title: "From the console.",
+        text: "Motorised actuation enables console-based NSVT gun positioning.",
       },
       {
-        label: "Lead angle",
-        title: "Aim where it will be.",
-        text: "For fast targets, the computer predicts the drone's path so the rounds meet it.",
+        label: "Human in the loop",
+        title: "Operator authorisation.",
+        text: "Every firing decision requires a human operator.",
       },
       {
-        label: "Motor drive",
-        title: "Aim becomes motion.",
-        text: "Target coordinates turn into electrical signals that move the gun sideways and up.",
-        facts: [["Signal", "PWM, azimuth and elevation"]],
-      },
-      {
-        label: "Closed loop",
-        title: "Always locked on.",
-        text: "Encoders on the motors report back, so the barrel keeps up with a drone that changes course.",
-      },
-      {
-        label: "Operator display",
-        title: "The operator sees everything.",
-        text: "Target box, threat label, confidence, distance and flight path, with the weapon status shown.",
-        facts: [["Status", "Acquiring · Slewing · On target"]],
-      },
-      {
-        label: "Two-step authorisation",
-        title: "Confirm. Then fire.",
-        text: "The operator confirms the target on screen, then gives a separate fire command. The gun never fires on its own.",
-      },
-      {
-        label: "Engagement log",
-        title: "Every shot is on record.",
-        text: "Time, target class, operator ID, authorisation and firing confirmation are stored onboard.",
+        label: "Fail-safe",
+        title: "Safe state on link loss.",
+        text: "Automatic safe-state response on link loss, with full manual override retained.",
       },
     ],
   },
 
   isr: {
-    eyebrow: "The missions",
-    title: "Five ways it helps the crew.",
-    hint: "Select a mission to see what the drone does.",
+    eyebrow: "The drone",
+    title: "Beyond the next ridge.",
+    hint: "Select a role.",
     items: [
       {
-        label: "Route reconnaissance",
-        title: "Check the road before the tank takes it.",
-        text: "The drone flies ahead of the column to spot mines, roadblocks, ambushes and anti-tank teams.",
+        label: "Aerial ISR",
+        title: "Extended awareness.",
+        text: "A vehicle-launched ISR drone enhances battlefield awareness through aerial surveillance.",
       },
       {
-        label: "Terrain assessment",
-        title: "Find the crossing and the cover.",
-        text: "It checks river and canal crossings, hidden firing positions and ground conditions, then draws them on the battlefield map.",
+        label: "Threat alerts",
+        title: "Early warning.",
+        text: "It cues threat alerts for mechanised fleets.",
       },
       {
-        label: "Beyond line of sight",
-        title: "See what is behind the hill.",
-        text: "It finds enemy armour and bunkers hidden by terrain, and AI on its video flags the threats.",
-      },
-      {
-        label: "Battle damage assessment",
-        title: "Confirm the hit without moving up.",
-        text: "After fire, it inspects the target so the tank never has to expose itself to counter-fire.",
-      },
-      {
-        label: "Squadron-wide vision",
-        title: "One picture for every tank.",
-        text: "Live footage reaches the formation commander and every SENTINEL tank on the mesh network.",
-        facts: [["Network", "MANET mesh · up to 120 nodes"]],
+        label: "Data relay",
+        title: "Airborne network extension.",
+        text: "Airborne network relay. Availability depends on platform configuration.",
       },
     ],
   },
 };
 
 export const aside: Partial<Record<ModuleId, AsideDef>> = {
-  aware: {
-    title: "It recognises six kinds of threat.",
-    kind: "tags",
-    items: [
-      { title: "FPV drones" },
-      { title: "Loitering munitions" },
-      { title: "Helicopters" },
-      { title: "Fixed-wing aircraft" },
-      { title: "Armoured vehicles" },
-      { title: "Unarmoured vehicles" },
-    ],
-  },
   nsvt: {
-    title: "Five layers of safety.",
+    title: "Operator in command.",
     kind: "list",
     items: [
-      { title: "No autonomous discharge", text: "Hardware and software locks. The gun cannot fire without two-step human authorisation." },
-      { title: "Emergency weapon safe", text: "One button on the ground control station overrides any queued command." },
-      { title: "Comms-loss default", text: "If the radio link or the AI computer fails, the gun goes to a safe state." },
-      { title: "Manual override", text: "The operator can take the joystick at any second." },
-      { title: "Audit trail", text: "Every engagement is logged onboard, with timestamps and authorisation." },
+      {
+        title: "Human authorisation",
+        text: "Every firing decision requires a human operator.",
+      },
+      {
+        title: "Fail-safe on link loss",
+        text: "On loss of link, the weapon returns to a safe state.",
+      },
+      {
+        title: "Manual retained",
+        text: "Full manual operation of the existing NSVT is retained.",
+      },
     ],
   },
 };

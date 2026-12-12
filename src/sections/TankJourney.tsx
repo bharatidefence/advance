@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import { company } from "../data/content";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { company, credibility, heroBadges } from "../data/content";
 import { modules, type ModuleDef, type ModuleId } from "../data/modules";
 import { moduleStories } from "../data/moduleStories";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
@@ -10,6 +12,8 @@ import { CALLOUTS, COLUMN_SIDE, calloutsFor, healthById, type Callout } from "..
 import { CHAPTERS, MODULES_ANCHOR, TOTAL, chapterScrollUnit } from "../story/journey";
 import { createJourney, type JourneyState } from "../story/journeyScene";
 import styles from "./TankJourney.module.css";
+
+gsap.registerPlugin(ScrollTrigger);
 
 type TankJourneyProps = {
   /** True once the splash is gone: the tank rolls in. */
@@ -118,7 +122,10 @@ export function TankJourney({ ready }: TankJourneyProps) {
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
-    return createJourney(section, stateRef.current, setChapter);
+    const destroy = createJourney(section, stateRef.current, setChapter);
+    // Platforms ScrollTrigger may have measured the Suspense fallback height — refresh.
+    requestAnimationFrame(() => ScrollTrigger.refresh());
+    return destroy;
   }, []);
 
   const jumpTo = (c: number) => {
@@ -192,10 +199,32 @@ export function TankJourney({ ready }: TankJourneyProps) {
           <span data-reticle-label />
         </div>
 
-        <div data-hero className={styles.hero}>
-          <p className="eyebrow">{company.name}</p>
-          <h1 className={styles.product}>{company.product}</h1>
-          <p className={styles.tagline}>{company.tagline}</p>
+        <div data-hero className={styles.heroShell}>
+          {credibility.map((c) => (
+            <figure
+              key={c.id}
+              className={cn(styles.mark, c.side === "left" ? styles.markLeft : styles.markRight)}
+            >
+              <img src={c.src} alt="" className={styles.markLogo} width={220} height={80} decoding="async" />
+              <figcaption className={styles.markCaption}>
+                <strong>{c.label}</strong>
+                <span>{c.caption}</span>
+              </figcaption>
+            </figure>
+          ))}
+          <div className={styles.hero}>
+            <p className="eyebrow">{company.name}</p>
+            <h1 className={styles.product}>{company.product}</h1>
+            <p className={styles.tagline}>{company.tagline}</p>
+            <dl className={styles.heroBadges}>
+              {heroBadges.map((b) => (
+                <div key={b.label}>
+                  <dt>{b.value}</dt>
+                  <dd>{b.label}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </div>
 
         {chapterModules.map((mod, c) => (
@@ -213,17 +242,16 @@ export function TankJourney({ ready }: TankJourneyProps) {
             <p className={styles.lead}>{mod.headline}</p>
             <p className={styles.body}>{mod.body}</p>
             <dl className={styles.stats}>
-              {moduleStories[mod.id].stats.slice(0, 3).map((s) => (
+              {moduleStories[mod.id].stats.slice(0, 4).map((s) => (
                 <div key={s.label}>
                   <dt
                     data-stat
-                    data-value={s.value}
+                    data-value={typeof s.value === "number" ? String(s.value) : ""}
+                    data-text={typeof s.value === "string" ? s.value : ""}
                     data-prefix={s.prefix ?? ""}
                     data-suffix={s.suffix ?? ""}
                   >
-                    {s.prefix}
-                    {s.value}
-                    {s.suffix}
+                    {typeof s.value === "string" ? s.value : `${s.prefix ?? ""}${s.value}${s.suffix ?? ""}`}
                   </dt>
                   <dd>{s.label}</dd>
                 </div>

@@ -3,7 +3,6 @@
   --pin-h: 100svh;
   position: relative;
   z-index: 0;
-  isolation: isolate;
   height: calc(var(--pin-h) * var(--journey-units, 14));
   background: var(--color-white);
 }
@@ -23,6 +22,14 @@
   overflow: hidden;
   /* Opaque so later sections never show through the sticky WebGL layer */
   background: var(--color-white);
+}
+
+/* Hard kill — display:none so sticky/WebGL can't composite over Platforms */
+.pin[data-inactive] {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
 }
 
 /* ---------------- atmosphere (from the old hero) ---------------- */
@@ -105,35 +112,163 @@
 }
 
 /* ---------------- hero copy ---------------- */
-.hero {
+.heroShell {
   position: absolute;
-  z-index: 4;
-  top: calc(5.5rem + env(safe-area-inset-top));
-  left: 0;
-  right: 0;
-  margin-inline: auto;
-  max-width: 36rem;
-  padding-inline: var(--gutter);
-  text-align: center;
+  z-index: 6;
+  inset: 0;
   opacity: 0;
   pointer-events: none;
 }
 
+.hero {
+  position: absolute;
+  top: calc(5.25rem + env(safe-area-inset-top));
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  max-width: 40rem;
+  max-height: min(42vh, 22rem);
+  padding: 0.35rem var(--gutter) 1.25rem;
+  text-align: center;
+  background: transparent;
+}
+
+/* Soft atmospheric veil — ellipse fades before any box edge */
+.hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: -0.4rem;
+  translate: -50% 0;
+  width: min(108%, 44rem);
+  height: calc(100% + 0.8rem);
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 58% 52% at 50% 36%,
+    rgba(255, 255, 255, 0.86) 0%,
+    rgba(255, 255, 255, 0.58) 32%,
+    rgba(255, 255, 255, 0.22) 55%,
+    rgba(255, 255, 255, 0.06) 70%,
+    transparent 82%
+  );
+}
+
+.mark {
+  position: absolute;
+  z-index: 7;
+  bottom: calc(1.75rem + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  max-width: min(13.5rem, 22vw);
+  margin: 0;
+}
+
+.markLeft {
+  left: max(var(--gutter), 1.25rem);
+  align-items: flex-start;
+  text-align: left;
+}
+
+.markRight {
+  right: max(var(--gutter), 1.25rem);
+  align-items: flex-end;
+  text-align: right;
+}
+
+.markLogo {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: clamp(2.4rem, 4.2vw, 3.4rem);
+  object-fit: contain;
+  object-position: left center;
+  filter: drop-shadow(0 1px 10px rgba(255, 255, 255, 0.85));
+}
+
+.markRight .markLogo {
+  object-position: right center;
+  /* PNG now has transparency — no white plate behind the lion */
+  background: transparent;
+}
+
+.markCaption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  max-width: 11rem;
+}
+
+.markCaption strong {
+  font-size: 0.68rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+  text-shadow: 0 0 12px rgba(255, 255, 255, 0.9);
+}
+
+.markCaption span {
+  font-size: 0.62rem;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  color: var(--color-muted);
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.85);
+}
+
 .product {
-  margin-top: 0.85rem;
-  font-size: clamp(3.5rem, 10vw, 6.5rem);
+  margin-top: 0.55rem;
+  font-size: clamp(3rem, 8vw, 5.5rem);
   font-weight: 650;
   letter-spacing: -0.055em;
   line-height: 0.92;
+  text-shadow:
+    0 0 18px rgba(255, 255, 255, 0.95),
+    0 0 42px rgba(255, 255, 255, 0.7);
 }
 
 .tagline {
-  margin-top: 0.75rem;
-  font-size: var(--text-sub);
+  margin-top: 0.55rem;
+  font-size: clamp(0.95rem, 1.4vw, 1.15rem);
   color: var(--color-muted);
   line-height: 1.35;
-  max-width: 28rem;
+  max-width: 34rem;
   margin-inline: auto;
+  text-shadow: 0 0 14px rgba(255, 255, 255, 0.9);
+}
+
+.heroBadges {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: 0.85rem 1.5rem;
+  margin: 0.85rem 0 0;
+  padding: 0;
+}
+
+.heroBadges > div {
+  min-width: 0;
+  flex: 1 1 0;
+  max-width: 11rem;
+}
+
+.heroBadges dt {
+  font-size: clamp(0.95rem, 1.4vw, 1.2rem);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--color-ink);
+  text-shadow: 0 0 12px rgba(255, 255, 255, 0.9);
+}
+
+.heroBadges dd {
+  margin: 0.2rem 0 0;
+  font-size: 0.68rem;
+  letter-spacing: 0.03em;
+  color: var(--color-muted);
+  line-height: 1.25;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.85);
 }
 
 .cue {
@@ -240,30 +375,37 @@
 
 .stats {
   display: flex;
-  flex-wrap: wrap;
-  gap: 1.1rem 1.8rem;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem 1rem;
+  width: 100%;
   margin: 1.5rem 0 0;
   padding-top: 1.1rem;
   border-top: 1px solid var(--color-line);
 }
 
+.stats > div {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
 .chapterRight .stats {
-  justify-content: flex-end;
+  text-align: right;
 }
 
 .stats dt {
-  font-size: clamp(1.5rem, 2vw, 2.1rem);
+  margin: 0;
+  font-size: clamp(0.82rem, 1.05vw, 1.05rem);
   font-weight: 620;
-  letter-spacing: -0.03em;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  white-space: nowrap;
   color: var(--color-ink);
 }
 
 .stats dd {
-  margin: 0.35rem 0 0;
-  max-width: 7.5rem;
-  font-size: 0.7rem;
+  margin: 0.3rem 0 0;
+  font-size: 0.68rem;
   line-height: 1.25;
   letter-spacing: 0.02em;
   color: var(--color-muted);
@@ -352,22 +494,46 @@
   }
 
   .hero {
-    top: calc(5rem + env(safe-area-inset-top));
+    /* Clear fixed nav + blur; keep copy in the upper band above the tank */
+    top: calc(7.25rem + env(safe-area-inset-top));
     max-width: 28rem;
+    max-height: min(38vh, 20rem);
+  }
+
+  .mark {
+    bottom: calc(4.75rem + env(safe-area-inset-bottom));
+    max-width: min(7.5rem, 28vw);
+  }
+
+  .markLogo {
+    height: 1.85rem;
+  }
+
+  .markCaption span {
+    display: none;
   }
 
   .product {
-    font-size: clamp(2.75rem, 14vw, 4.25rem);
+    font-size: clamp(2.5rem, 12vw, 3.75rem);
   }
 
   .tagline {
-    font-size: 1.05rem;
+    font-size: 0.98rem;
+  }
+
+  .heroBadges {
+    flex-wrap: wrap;
+    gap: 0.65rem 1rem;
+  }
+
+  .heroBadges > div {
+    flex: 1 1 30%;
   }
 
   .chapter,
   .chapterRight {
     inset-block: auto;
-    top: calc(4.8rem + env(safe-area-inset-top));
+    top: calc(7.5rem + env(safe-area-inset-top));
     left: var(--gutter);
     right: var(--gutter);
     width: auto;
@@ -420,16 +586,35 @@
 
 @media (max-width: 520px) {
   .hero {
-    top: calc(4.5rem + env(safe-area-inset-top));
+    top: calc(7.25rem + env(safe-area-inset-top));
+    max-height: min(36vh, 18rem);
+    padding-bottom: 0.85rem;
   }
 
   .product {
-    font-size: clamp(2.4rem, 13vw, 3.25rem);
+    font-size: clamp(2.2rem, 11vw, 2.9rem);
+  }
+
+  .heroBadges dt {
+    font-size: 0.92rem;
+  }
+
+  .mark {
+    bottom: calc(4.35rem + env(safe-area-inset-bottom));
+    max-width: min(6.25rem, 30vw);
+  }
+
+  .markLogo {
+    height: 1.55rem;
+  }
+
+  .markCaption strong {
+    font-size: 0.55rem;
   }
 
   .chapter,
   .chapterRight {
-    top: calc(4.25rem + env(safe-area-inset-top));
+    top: calc(7.5rem + env(safe-area-inset-top));
   }
 
   .title {
@@ -879,7 +1064,7 @@
   text-shadow: 0 0 6px #fff;
 }
 .feed {
-  opacity: 1;
+  opacity: var(--fa, 0);
   border-color: rgba(11, 16, 19, calc(var(--fa, 0) * 1));
 }
 

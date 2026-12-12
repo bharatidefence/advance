@@ -1,12 +1,31 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { platforms } from "../data/content";
+import { platforms, platformsCopy } from "../data/content";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 import { cn } from "../lib/cn";
 import styles from "./Platforms.module.css";
 
 gsap.registerPlugin(ScrollTrigger);
+
+/** Kill the journey sticky pin so chapter UI cannot paint over this section. */
+function setJourneyPinHidden(hidden: boolean) {
+  const journeyPin = document.querySelector<HTMLElement>("#top [data-pin]");
+  if (!journeyPin) return;
+  if (hidden) {
+    journeyPin.setAttribute("data-inactive", "");
+    journeyPin.style.display = "none";
+    journeyPin.style.visibility = "hidden";
+    journeyPin.style.opacity = "0";
+    journeyPin.style.pointerEvents = "none";
+  } else {
+    journeyPin.removeAttribute("data-inactive");
+    journeyPin.style.display = "";
+    journeyPin.style.visibility = "";
+    journeyPin.style.opacity = "";
+    journeyPin.style.pointerEvents = "";
+  }
+}
 
 export function Platforms() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -21,28 +40,79 @@ export function Platforms() {
     const section = sectionRef.current;
     const pin = pinRef.current;
     const track = trackRef.current;
-    if (!section || !pin || !track || reduced) return;
+    if (!section || !pin || !track) return;
 
-    // Distance the strip must travel so the last tile ends at the right edge.
-    const distance = () => Math.max(0, track.scrollWidth - window.innerWidth);
+    const syncJourneyHide = () => {
+      const top = section.getBoundingClientRect().top;
+      setJourneyPinHidden(top < window.innerHeight * 0.99);
+    };
+
+    syncJourneyHide();
+    window.addEventListener("scroll", syncJourneyHide, { passive: true });
+    window.addEventListener("resize", syncJourneyHide);
+
+    if (reduced) {
+      return () => {
+        window.removeEventListener("scroll", syncJourneyHide);
+        window.removeEventListener("resize", syncJourneyHide);
+        setJourneyPinHidden(false);
+      };
+    }
+
+    // Distance the strip must travel so the last tile ends near the right edge.
+    const distance = () => Math.max(window.innerWidth * 0.55, track.scrollWidth - window.innerWidth);
 
     const ctx = gsap.context(() => {
-      gsap.to(track, {
-        x: () => -distance(),
-        ease: "none",
-        scrollTrigger: {
-          trigger: section,
-          start: "top top",
-          end: () => `+=${distance()}`,
-          pin,
-          scrub: 0.6,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
+      gsap.fromTo(
+        track,
+        { x: 0 },
+        {
+          x: () => -distance(),
+          ease: "none",
+          scrollTrigger: {
+            trigger: section,
+            start: "top top",
+            end: () => `+=${distance()}`,
+            pin,
+            pinType: "fixed",
+            scrub: 0.6,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+            fastScrollEnd: true,
+            onUpdate: syncJourneyHide,
+            onRefresh: syncJourneyHide,
+            onToggle: syncJourneyHide,
+          },
         },
-      });
+      );
     }, section);
 
-    return () => ctx.revert();
+    const refresh = () => {
+      ScrollTrigger.refresh();
+      syncJourneyHide();
+    };
+    requestAnimationFrame(refresh);
+    const imgs = Array.from(track.querySelectorAll("img"));
+    imgs.forEach((img) => {
+      if (!img.complete) img.addEventListener("load", refresh, { once: true });
+    });
+    window.addEventListener("load", refresh, { once: true });
+
+    // Journey mounts via Suspense after this effect — remeasure when #top grows
+    // or Platforms pin stays stuck at the end of its scrub (blank / cut-off UI).
+    const journey = document.getElementById("top");
+    const ro = journey ? new ResizeObserver(() => refresh()) : null;
+    if (journey && ro) ro.observe(journey);
+
+    return () => {
+      window.removeEventListener("scroll", syncJourneyHide);
+      window.removeEventListener("resize", syncJourneyHide);
+      window.removeEventListener("load", refresh);
+      imgs.forEach((img) => img.removeEventListener("load", refresh));
+      ro?.disconnect();
+      setJourneyPinHidden(false);
+      ctx.revert();
+    };
   }, [reduced]);
 
   return (
@@ -57,11 +127,9 @@ export function Platforms() {
         className={cn(styles.pin, reduced && styles.pinStatic)}
       >
         <div className="container-wide">
-          <p className="eyebrow">Platform agnostic</p>
-          <h2 className={styles.headline}>Same kit. Many platforms.</h2>
-          <p className={styles.body}>
-            Quick install on legacy armour — without cutting the vehicle apart.
-          </p>
+          <p className="eyebrow">{platformsCopy.eyebrow}</p>
+          <h2 className={styles.headline}>{platformsCopy.headline}</h2>
+          <p className={styles.body}>{platformsCopy.body}</p>
         </div>
 
         <div className={cn(styles.viewport, reduced && styles.viewportScroll)}>
@@ -78,14 +146,14 @@ export function Platforms() {
                   <img
                     className={styles.tileImage}
                     src={p.image}
-                    alt={`${p.name} main battle platform`}
+                    alt=""
                     loading="lazy"
                     decoding="async"
                   />
                   <span className={styles.tileShade} aria-hidden="true" />
                   <span className={styles.tileText}>
                     <span className={styles.tileName}>{p.name}</span>
-                    <span className={styles.tileMeta}>SENTINEL ready</span>
+                    <span className={styles.tileMeta}>{p.meta}</span>
                   </span>
                 </button>
               </li>

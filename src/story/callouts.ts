@@ -32,20 +32,20 @@ export type Callout = {
 export const COLUMN_SIDE: ("left" | "right")[] = ["right", "left", "right", "left", "right"];
 
 /**
- * Card entrance is packed into a short cascade at the start of each chapter hold
- * so one scroll reveals the full sequence (same fade/slide per card).
+ * Stagger within chapterVis (0…1) — cards arrive with the chapter copy, not after
+ * extra hold scrolling. Keep the cascade short so the full stack lands as the text does.
  */
-const C = (i: number, gap = 0.028, start = 0.02) => start + i * gap;
+const C = (i: number, gap = 0.03, start = 0) => start + i * gap;
 
 export const CALLOUTS: Callout[] = [
   /* ---- 01 Drive-by-Wire: the seven actuators ---- */
-  { id: "dbw-engine", chapter: 0, kind: "spec", at: C(0), tag: "01", title: "Engine start / stop", big: "20 s", lines: ["Remote start and stop", "Shutdown time · idle 800 RPM"], anchor: [-60, 31, 6] },
-  { id: "dbw-clutch", chapter: 0, kind: "spec", at: C(1), tag: "02", title: "Clutch", big: "65°", lines: ["Held steady for consistent engagement", "Full travel"], anchor: [38, 26, -2] },
-  { id: "dbw-brake", chapter: 0, kind: "spec", at: C(2), tag: "03", title: "Brake", big: "75°", lines: ["Full remote braking authority", "Strongest control in the kit"], anchor: [38, 26, 14] },
-  { id: "dbw-throttle", chapter: 0, kind: "spec", at: C(3), tag: "04", title: "Throttle", big: "60°", lines: ["Steady engine speed", "Holds over rough ground"], anchor: [30, 29, 6] },
-  { id: "dbw-steer", chapter: 0, kind: "spec", at: C(4), tag: "05", title: "Steering L + R", big: "2 × 90°", lines: ["Independent left and right tracks", "Clean remote turns"], anchor: [44, 24, 6] },
-  { id: "dbw-gear", chapter: 0, kind: "spec", at: C(5), tag: "06", title: "Gear selection", big: "350 mm", lines: ["Shifts with clutch interlock", "Highway and top gears"], anchor: [22, 30, 0] },
-  { id: "dbw-turret", chapter: 0, kind: "spec", at: C(6), tag: "07", title: "Main gun turret", big: "Aim", lines: ["Fine aim and rapid traverse", "Remote from the console"], anchor: [-13, 40, 6] },
+  { id: "dbw-engine", chapter: 0, kind: "spec", at: C(0), tag: "01", title: "Engine start / stop", lines: ["Remote start and stop", "Shutdown time · idle 800 RPM"], anchor: [-60, 31, 6] },
+  { id: "dbw-clutch", chapter: 0, kind: "spec", at: C(1), tag: "02", title: "Clutch", lines: ["Held steady for consistent engagement", "Full travel"], anchor: [38, 26, -2] },
+  { id: "dbw-brake", chapter: 0, kind: "spec", at: C(2), tag: "03", title: "Brake", lines: ["Full remote braking authority", "Strongest control in the kit"], anchor: [38, 26, 14] },
+  { id: "dbw-throttle", chapter: 0, kind: "spec", at: C(3), tag: "04", title: "Throttle", lines: ["Steady engine speed", "Holds over rough ground"], anchor: [30, 29, 6] },
+  { id: "dbw-steer", chapter: 0, kind: "spec", at: C(4), tag: "05", title: "Steering L + R", lines: ["Independent left and right tracks", "Clean remote turns"], anchor: [44, 24, 6] },
+  { id: "dbw-gear", chapter: 0, kind: "spec", at: C(5), tag: "06", title: "Gear selection", lines: ["Shifts with clutch interlock", "Highway and top gears"], anchor: [22, 30, 0] },
+  { id: "dbw-turret", chapter: 0, kind: "spec", at: C(6), tag: "07", title: "Main gun turret", lines: ["Fine aim and rapid traverse", "Remote from the console"], anchor: [-13, 40, 6] },
 
   /* ---- 02 Health Monitoring: live readings from the real parameters ---- */
   { id: "hm-gps", chapter: 1, kind: "live", at: C(0), tag: "10", title: "GPS position & heading", live: "gps", anchor: [-30, 58, 0] },
@@ -57,12 +57,12 @@ export const CALLOUTS: Callout[] = [
   { id: "hm-alert", chapter: 1, kind: "alert", at: C(6), tag: "11", title: "Emergency alert", lines: ["Transmission oil pressure low", "Sent to operator console + formation BMS"] },
 
   /* ---- 03 360° Awareness: the sensor suite ---- */
-  { id: "aw-cam01", chapter: 2, kind: "spec", at: C(0), tag: "CAM-01", title: "EO/IR PTZ", big: "360°", lines: ["Commander's cupola · long range", "Auto-zooms on small FPV drones"], anchor: [-13, 52, 16] },
-  { id: "aw-cam02", chapter: 2, kind: "spec", at: C(1), tag: "CAM-02", title: "FLIR DVE", big: "~60°", lines: ["Hull front, driver's compartment", "Night driving, obstacle avoidance"], anchor: [40, 27, 6] },
-  { id: "aw-cam03", chapter: 2, kind: "spec", at: C(2), tag: "CAM-03", title: "Wide-angle", big: "4 × 120°", lines: ["Front, rear, left and right of hull", "AI reads all four feeds"], anchor: [8, 25, 36] },
-  { id: "aw-cam04", chapter: 2, kind: "spec", at: C(3), tag: "CAM-04", title: "Zoom CCTV", big: "ZOOM", lines: ["Turret / commander position", "Check a target before engaging"], anchor: [-28, 45, -2] },
-  { id: "aw-lidar", chapter: 2, kind: "spec", at: C(4), tag: "LiDAR", title: "Hull mount", big: "360°", lines: ["Full sphere · medium range", "Works in dust, smoke, darkness"], anchor: [14, 31, 6] },
-  { id: "aw-radar", chapter: 2, kind: "spec", at: C(5), tag: "RADAR", title: "Optional air radar", big: "360°", lines: ["Commander's cupola · wide range", "All-weather tracking, cross-checks cameras"], anchor: [-13, 50, -6] },
+  { id: "aw-cam01", chapter: 2, kind: "spec", at: C(0), tag: "CAM-01", title: "EO/IR PTZ", lines: ["Commander's cupola · long range", "Auto-zooms on small FPV drones"], anchor: [-13, 52, 16] },
+  { id: "aw-cam02", chapter: 2, kind: "spec", at: C(1), tag: "CAM-02", title: "FLIR DVE", lines: ["Hull front, driver's compartment", "Night driving, obstacle avoidance"], anchor: [40, 27, 6] },
+  { id: "aw-cam03", chapter: 2, kind: "spec", at: C(2), tag: "CAM-03", title: "Wide-angle", lines: ["Front, rear, left and right of hull", "AI reads all four feeds"], anchor: [8, 25, 36] },
+  { id: "aw-cam04", chapter: 2, kind: "spec", at: C(3), tag: "CAM-04", title: "Zoom CCTV", lines: ["Turret / commander position", "Check a target before engaging"], anchor: [-28, 45, -2] },
+  { id: "aw-lidar", chapter: 2, kind: "spec", at: C(4), tag: "LiDAR", title: "Hull mount", lines: ["Full sphere · medium range", "Works in dust, smoke, darkness"], anchor: [14, 31, 6] },
+  { id: "aw-radar", chapter: 2, kind: "spec", at: C(5), tag: "RADAR", title: "Optional air radar", lines: ["Commander's cupola · wide range", "All-weather tracking, cross-checks cameras"], anchor: [-13, 50, -6] },
 
   /* ---- 04 NSVT: roof gun ---- */
   { id: "ns-gun", chapter: 3, kind: "spec", at: C(0), tag: "01", title: "NSVT roof gun", big: "360°", lines: ["Continuous traverse", "Slews on target in < 2 s"], anchor: "gun" },

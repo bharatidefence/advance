@@ -1,14 +1,32 @@
 import type { ModuleId } from "./modules";
 
 export type StatDef = {
-  value: number;
+  /** Large badge value — number (count-up) or short text. */
+  value: number | string;
   prefix?: string;
   suffix?: string;
   label: string;
 };
 
+export type HighlightVisualId =
+  | "remote-drive"
+  | "manual-override"
+  | "bolt-on"
+  | "analog-digital"
+  | "threshold-alert"
+  | "socket-tap"
+  | "coverage-360"
+  | "edge-ai"
+  | "night-detect"
+  | "gun-lay"
+  | "two-step"
+  | "fail-safe"
+  | "aerial-isr"
+  | "threat-cue"
+  | "data-relay";
+
 export type HighlightDef = {
-  icon: "remote" | "bot" | "bolt" | "gauge" | "bell" | "plug" | "eye" | "moon" | "chip" | "zap" | "user" | "log" | "thermal" | "lock" | "home";
+  visual: HighlightVisualId;
   title: string;
   text: string;
 };
@@ -21,7 +39,6 @@ export type SpecTableDef = {
 
 export type ModuleStory = {
   id: ModuleId;
-  /** Big one-line headline for the hero. */
   headline: string;
   lede: string;
   stats: StatDef[];
@@ -34,190 +51,93 @@ export type ModuleStory = {
 export const moduleStories: Record<ModuleId, ModuleStory> = {
   dbw: {
     id: "dbw",
-    headline: "Drive from afar.",
-    lede: "Small electric motors move the tank's own controls. Nobody has to sit inside.",
+    headline: "Full mobility control from the operator console.",
+    lede: "Electromechanical actuators work the vehicle's existing steering, brake, throttle and gear controls on command from the console.",
     stats: [
-      { value: 0, label: "Wires cut" },
-      { value: 24, suffix: " V", label: "Runs on the tank battery" },
-      { value: 20, suffix: " s", label: "Engine shutdown" },
-      { value: 60, prefix: ">", suffix: " km/h", label: "Phase 2 speed" },
+      { value: "Steer + brake", label: "Movement control" },
+      { value: "Throttle + gears", label: "Speed and gear control" },
+      { value: "Start / stop", label: "Remote engine control" },
+      { value: "Optional autonomy", label: "When configured" },
     ],
-    beat: "A driver pulls heavy levers and presses stiff pedals. SENTINEL gives them *electric hands* — so the crew stays *safe*, and the tank can even *drive itself*.",
+    beat: "The operator commands mobility from *standoff*. Actuators work the vehicle's *existing controls* — and *manual override* is always available.",
     highlights: [
-      { icon: "remote", title: "Remote drive", text: "Drive, shift, steer and aim from a safe distance." },
-      { icon: "bot", title: "Self-driving ready", text: "Autonomous navigation software can take the wheel." },
-      { icon: "bolt", title: "Bolt-on, not rebuilt", text: "Clamps onto the existing controls. No permanent change." },
+      { visual: "remote-drive", title: "Remote mobility", text: "Steer, brake, throttle and gears from the operator console." },
+      { visual: "manual-override", title: "Operator in command", text: "Manual control overrides the system at any time." },
+      { visual: "bolt-on", title: "No wiring cut", text: "Actuators work the existing controls. The installation is reversible." },
     ],
-    specs: [
-      {
-        title: "Actuation subsystem",
-        columns: ["Control", "Travel", "Note"],
-        rows: [
-          ["Engine start / stop", "Idle to shutdown in about 20 s", "Remote start and stop. No wire cutting."],
-          ["Clutch", "0° → 65°", "Held steady for consistent engagement."],
-          ["Brake", "0° → 75°", "The strongest control in the kit."],
-          ["Throttle", "0° → 60°", "Holds firm over rough ground."],
-          ["Steering (L & R)", "0° → 90° per lever", "Two independent controls — one per track."],
-          ["Gear selection", "Full shift travel", "Engages only with the clutch fully pressed."],
-          ["Main gun turret", "Fine aim + rapid traverse", "Remote traverse and elevation."],
-        ],
-      },
-    ],
+    specs: [],
   },
 
   hmps: {
     id: "hmps",
-    headline: "Know every vital.",
-    lede: "Old analog gauges only help the crew inside. SENTINEL turns thirteen of them into live digital data.",
+    headline: "Know the vehicle's condition before it becomes a fault.",
+    lede: "HPMS converts analog engine and vehicle data into digital readings for real-time monitoring, enabling early fault detection and timely action. Available parameters vary by platform configuration.",
     stats: [
-      { value: 13, label: "Live parameters" },
-      { value: 32, suffix: "-bit", label: "Pressure ADC" },
-      { value: 2, label: "Alert destinations: console + BMS" },
+      { value: "Live", label: "Real-time telemetry" },
+      { value: "Engine + fuel", label: "Critical readings" },
+      { value: "Console", label: "Operator display" },
     ],
-    beat: "A tank's health is written on dials only the crew can read. SENTINEL *reads every one*, turns them into *digital data*, and warns the operator the *moment something drifts*.",
+    beat: "HPMS turns platform readings into *live telemetry* at the console — so the operator acts *before a fault* becomes a mission risk.",
     highlights: [
-      { icon: "gauge", title: "Analog to digital", text: "Every dial becomes a clean data stream." },
-      { icon: "bell", title: "Instant alerts", text: "Timestamped warnings reach the console and the formation BMS." },
-      { icon: "plug", title: "No wire cutting", text: "Signals are tapped from the driver panel sockets." },
+      { visual: "analog-digital", title: "Live telemetry", text: "Engine and vehicle readings stream to the operator console." },
+      { visual: "threshold-alert", title: "Early warning", text: "Operators see problems early and act before the mission is at risk." },
+      { visual: "socket-tap", title: "Platform-configured", text: "Available readings depend on the host platform configuration." },
     ],
     specs: [],
   },
 
   aware: {
     id: "aware",
-    headline: "See through armour.",
-    lede: "Cameras, LiDAR and radar wrap the vehicle. An onboard AI spots threats in every direction.",
+    headline: "Every direction. Day and night.",
+    lede: "Day and thermal cameras fuse into one continuous panoramic view at the console. Onboard AI detects and tracks ground and aerial activity at the edge, with no cloud link.",
     stats: [
-      { value: 360, suffix: "°", label: "Continuous coverage" },
-      { value: 90, prefix: ">", suffix: "%", label: "Classification accuracy" },
-      { value: 5, prefix: "<", suffix: "%", label: "False alarm rate" },
-      { value: 6, label: "Threat classes" },
+      { value: "360°", label: "Panoramic ground coverage" },
+      { value: "Day + thermal", label: "Day and night imaging" },
+      { value: "Edge AI", label: "Onboard detection and tracking" },
+      { value: "Optional", label: "Overhead coverage" },
     ],
-    beat: "Inside a closed tank, the world shrinks to a few narrow slits. SENTINEL opens *every direction at once* — in the dark, in smoke, in dust — with an *AI that never blinks*.",
+    beat: "One continuous panoramic view at the console — *day and night* — with *edge AI* that detects and tracks without a cloud link.",
     highlights: [
-      { icon: "moon", title: "Sees in the dark", text: "Thermal cameras and LiDAR work when eyes cannot." },
-      { icon: "chip", title: "Works offline", text: "AI runs on an onboard edge computer. Jamming the radio does not blind it." },
-      { icon: "eye", title: "Fails gracefully", text: "If the AI stops, every camera and sensor still works by hand." },
+      { visual: "coverage-360", title: "Panoramic view", text: "Day and thermal cameras fuse into one continuous picture." },
+      { visual: "edge-ai", title: "Edge AI", text: "Detection and tracking run onboard. No cloud link required." },
+      { visual: "night-detect", title: "Day and night", text: "Thermal imaging keeps coverage when daylight ends." },
     ],
-    specs: [
-      {
-        title: "Sensor suite",
-        columns: ["Sensor", "Position", "Coverage", "Range", "Role"],
-        rows: [
-          ["CAM-01 EO/IR PTZ", "Commander's cupola", "360° continuous", "Long", "Long-range day and night watch. Auto-zooms on small FPV drones."],
-          ["CAM-02 FLIR DVE", "Hull front, driver's compartment", "~60° forward", "Medium", "Night driving and obstacle avoidance."],
-          ["CAM-03 Wide-angle ×4", "Front, rear, left and right of the hull", "~120° each", "Short", "Seamless 360° close-in bubble. AI reads all four feeds."],
-          ["CAM-04 Zoom CCTV", "Turret / commander position", "Adjustable", "Medium", "Check a suspect target before engaging."],
-          ["LiDAR", "Hull mount", "Full sphere", "Medium", "Obstacles and ranging in dust, smoke and darkness."],
-          ["Radar (optional)", "Commander's cupola", "360°", "Wide", "All-weather air tracking. Cross-checks the cameras."],
-        ],
-      },
-      {
-        title: "Threat classes",
-        columns: ["Class", "Examples", "Signature"],
-        rows: [
-          ["FPV drones", "Commercial and military FPV attack drones", "Small, fast, erratic path, motor heat"],
-          ["Loitering munitions", "Switchblade-class, Shahed-class", "Slow sustained flight, distinctive wings"],
-          ["Rotary-wing aircraft", "Attack and utility helicopters", "Rotor radar and thermal signature"],
-          ["Fixed-wing aircraft", "Strike aircraft, UAVs", "Fast straight path, wing shape on EO/IR"],
-          ["Ground vehicles", "Armoured and unarmoured", "Engine heat, shape on EO/IR"],
-        ],
-      },
-      {
-        title: "AI performance",
-        columns: ["Parameter", "Specification"],
-        rows: [
-          ["Classification accuracy", "> 90% against a representative target set"],
-          ["False alarm rate", "< 5% in representative environments"],
-          ["Detection to weapon cue", "< 2 seconds (detection → NSVT slew complete)"],
-          ["Tracking", "Multiple threats at once, real-time frame rates"],
-          ["Conditions", "Day, night, dust, rain, heat haze, low contrast"],
-          ["Compute", "Onboard edge computer. No datalink needed for detection."],
-        ],
-      },
-    ],
+    specs: [],
   },
 
   nsvt: {
     id: "nsvt",
-    headline: "Lock on. You fire.",
-    lede: "The roof gun swings onto a drone in under two seconds. A human decides whether it fires.",
+    headline: "Lay the weapon from the console. The operator decides.",
+    lede: "Motorised actuation enables console-based NSVT gun positioning with human-in-the-loop firing control, automatic safe-state response on link loss, and full manual override.",
     stats: [
-      { value: 2, prefix: "<", suffix: " s", label: "Detection to slew" },
-      { value: 360, suffix: "°", label: "Continuous traverse" },
-      { value: 2, label: "Steps to authorise fire" },
-      { value: 5, label: "Safety layers" },
+      { value: "Remote", label: "Weapon laying" },
+      { value: "Human in the loop", label: "Operator authorisation" },
+      { value: "Fail-safe", label: "Safe state on link loss" },
     ],
-    beat: "FPV drones are small, fast and cheap. SENTINEL points the gun *before a human can blink* — then waits for a *person* to make the call.",
+    beat: "The operator *lays the weapon* from the console. Every firing decision requires *human authorisation* — and on link loss the system goes to a *safe state*.",
     highlights: [
-      { icon: "zap", title: "Faster than reaction", text: "Lead-angle maths aims where the drone will be." },
-      { icon: "user", title: "Human in the loop", text: "No autonomous discharge. Ever." },
-      { icon: "log", title: "Everything logged", text: "Every engagement is recorded with time, target and operator." },
+      { visual: "gun-lay", title: "Remote laying", text: "Motorised actuation lays the existing NSVT from the console." },
+      { visual: "two-step", title: "Operator authorisation", text: "Every firing decision requires a human operator." },
+      { visual: "fail-safe", title: "Fail-safe", text: "On loss of link, the weapon returns to a safe state. Manual operation is retained." },
     ],
-    specs: [
-      {
-        title: "Sensor-to-weapon handoff",
-        columns: ["Step", "Process", "What happens"],
-        rows: [
-          ["1", "AI tracking", "Tracks the target from the PTZ camera."],
-          ["2", "Lead angle", "Aims where the target will be."],
-          ["3", "Motor drive", "Gun slews in azimuth and elevation."],
-          ["4", "Closed-loop servo", "Barrel stays locked on an evasive target."],
-          ["5", "Operator display", "Class, range and status: ACQUIRING / SLEWING / ON TARGET."],
-          ["6", "Two-step authorisation", "Confirm the target. Then authorise fire."],
-          ["7", "Engagement log", "Time, target, operator and authorisation recorded."],
-        ],
-      },
-      {
-        title: "Gun drive",
-        columns: ["Item", "Specification"],
-        rows: [
-          ["Azimuth drive", "Powered traverse"],
-          ["Traverse", "360° continuous"],
-          ["Control", "Remote from the ground station"],
-          ["Installation", "External turret fitment"],
-        ],
-      },
-    ],
+    specs: [],
   },
 
   isr: {
     id: "isr",
-    headline: "Eyes over the hill.",
-    lede: "The tank carries its own scout drone. Launch it from cover, see what is ahead, share it with the squadron.",
+    headline: "Eyes beyond the next ridge.",
+    lede: "A vehicle-launched ISR drone enhances battlefield awareness through aerial surveillance, threat alerts, and airborne network relay. Availability depends on platform configuration.",
     stats: [
-      { value: 5, suffix: " km", label: "Line-of-sight radius" },
-      { value: 45, suffix: " min", label: "Flight per battery" },
-      { value: 3, prefix: "~", suffix: " kg", label: "Fully loaded" },
-      { value: 54, prefix: "IP", label: "Dust and splash rating" },
+      { value: "Aerial ISR", label: "Extended awareness" },
+      { value: "Threat alerts", label: "Early warning" },
+      { value: "Data relay", label: "Airborne network extension" },
     ],
-    beat: "Why drive into the unknown? Send a *scout* first. It flies ahead, sees by *day and night*, and shares the picture with *every tank* in the squadron.",
+    beat: "A vehicle-launched drone extends *situational awareness*, cues *threat alerts*, and relays data across *mechanised fleets*.",
     highlights: [
-      { icon: "thermal", title: "Day and thermal", text: "Full HD camera by day. Infrared camera by night." },
-      { icon: "lock", title: "Jam resistant", text: "Protected link with interference avoidance." },
-      { icon: "home", title: "Always comes home", text: "Auto-return if the signal drops or the battery runs low." },
+      { visual: "aerial-isr", title: "Aerial ISR", text: "An aerial view of the battlefield beyond the next ridge." },
+      { visual: "threat-cue", title: "Threat alerts", text: "Cues early warning for the formation." },
+      { visual: "data-relay", title: "Data relay", text: "Acts as an airborne network extension when fitted." },
     ],
-    specs: [
-      {
-        title: "Drone specifications",
-        columns: ["Parameter", "Specification"],
-        rows: [
-          ["Platform", "Quadcopter"],
-          ["Size", "~430 × 300 × 250 mm"],
-          ["Weight", "~3 kg including payload"],
-          ["Protection", "IP54 — dust-protected, splash-resistant"],
-          ["Radius", "5 km line of sight"],
-          ["Endurance", "45 minutes per sortie"],
-          ["Navigation", "Autonomous waypoints + GPS/INS"],
-          ["Failsafe", "Auto return to launch on signal loss or low battery"],
-          ["EW resilience", "Protected link with interference avoidance"],
-          ["EO payload", "Full HD — daylight ISR and target ID"],
-          ["IR payload", "Thermal — night ISR and detection"],
-          ["Gimbal", "Stabilised"],
-          ["Datalink", "Shared with the vehicle — no separate ground terminal"],
-          ["Recovery", "Recoverable and reusable"],
-        ],
-      },
-    ],
+    specs: [],
   },
 };

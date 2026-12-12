@@ -1,10 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 import { cn } from "../lib/cn";
-
-gsap.registerPlugin(ScrollTrigger);
 
 type RevealProps = {
   children: ReactNode;
@@ -26,7 +23,10 @@ export function Reveal({ children, className, delay = 0, y = 28 }: RevealProps) 
       return;
     }
 
-    const ctx = gsap.context(() => {
+    let played = false;
+    const play = () => {
+      if (played) return;
+      played = true;
       gsap.fromTo(
         el,
         { opacity: 0, y },
@@ -36,16 +36,34 @@ export function Reveal({ children, className, delay = 0, y = 28 }: RevealProps) 
           duration: 0.7,
           delay,
           ease: "power2.out",
-          scrollTrigger: {
-            trigger: el,
-            start: "top 88%",
-            once: true,
-          },
+          overwrite: true,
         },
       );
-    }, el);
+    };
 
-    return () => ctx.revert();
+    // Already on screen (route change, image layout shift, tall viewport).
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.92 && rect.bottom > 0) {
+      play();
+      return () => gsap.killTweensOf(el);
+    }
+
+    // IO survives Lenis/ScrollTrigger races that left overview stuck at opacity 0.
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          play();
+          io.disconnect();
+        }
+      },
+      { root: null, rootMargin: "0px 0px -12% 0px", threshold: 0.01 },
+    );
+    io.observe(el);
+
+    return () => {
+      io.disconnect();
+      gsap.killTweensOf(el);
+    };
   }, [delay, reduced, y]);
 
   return (

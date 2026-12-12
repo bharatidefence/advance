@@ -49,32 +49,80 @@
   color: var(--color-muted);
 }
 
-.heroModel {
+.heroImage {
   width: 100%;
+  height: auto;
   justify-self: end;
-  max-width: 40rem;
-  aspect-ratio: 5 / 4;
-  min-height: 0;
+  max-height: 32rem;
+  object-fit: contain;
 }
 
-.heroModel > * {
+/* Picture + a few words */
+.scene {
+  padding-bottom: var(--section-y);
+}
+
+.sceneGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: center;
+}
+
+.sceneGrid[data-flip] {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+}
+
+.sceneGrid[data-flip] > .sceneCopy {
+  order: 2;
+}
+
+.sceneTitle {
+  font-size: clamp(1.75rem, 3.2vw, 2.75rem);
+  letter-spacing: -0.03em;
+  max-width: 14ch;
+}
+
+.sceneText {
+  margin-top: 1.1rem;
+  max-width: 26rem;
+  font-size: var(--text-sub);
+  line-height: 1.45;
+  color: var(--color-muted);
+}
+
+.sceneImage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 4 / 3;
+  padding: clamp(1rem, 3vw, 2rem);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.sceneImage img {
+  width: 100%;
   height: 100%;
-  aspect-ratio: auto;
+  object-fit: contain;
+  mix-blend-mode: multiply;
 }
 
-/* One sticky 3D viewer on mobile — stays under the nav while you scroll the controls. */
+/* Mobile: pin the stage only inside this block (model + explorer list). */
+.mobileExplore {
+  display: grid;
+  gap: 1.25rem;
+}
+
+/* Sticky while explorer chips scroll — releases when this block leaves view. */
 .stickyModel {
   position: sticky;
-  top: calc(3.65rem + env(safe-area-inset-top));
-  z-index: calc(var(--z-nav) - 1);
+  top: calc(6.75rem + env(safe-area-inset-top));
+  z-index: 2;
   width: 100%;
-  margin-bottom: 0.35rem;
-  padding-top: 0.35rem;
-  background: linear-gradient(
-    to bottom,
-    var(--color-white) 88%,
-    rgba(255, 255, 255, 0) 100%
-  );
+  margin: 0;
+  padding: 0.35rem 0 0.75rem;
+  background: var(--color-surface);
 }
 
 .stickyModel > * {
@@ -91,25 +139,33 @@
 }
 
 .factGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: clamp(1.25rem, 2.5vw, 2.5rem);
   margin: 0;
+  padding-block: clamp(1.5rem, 3vw, 2.25rem);
+  list-style: none;
 }
 
 .factGrid li {
   display: flex;
+  flex: 0 1 auto;
   flex-direction: column;
   gap: 0.35rem;
-  padding: clamp(1.5rem, 3vw, 2.25rem) 1.5rem clamp(1.5rem, 3vw, 2.25rem) 0;
+  min-width: 0;
+  max-width: 18rem;
+  padding: 0;
 }
 
 .factValue {
   font-family: var(--font-display);
-  font-size: clamp(1.9rem, 3.4vw, 2.75rem);
+  font-size: clamp(1.25rem, 1.85vw, 1.75rem);
   font-weight: 600;
   letter-spacing: -0.03em;
-  line-height: 1;
+  line-height: 1.15;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .factLabel {
@@ -341,20 +397,22 @@
 @media (max-width: 1099px) {
   .heroGrid,
   .overviewGrid,
-  .exploreGrid {
+  .exploreGrid,
+  .sceneGrid,
+  .sceneGrid[data-flip] {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sceneGrid[data-flip] > .sceneCopy {
+    order: 0;
   }
 
   .heroGrid {
     gap: clamp(1.5rem, 4vw, 2.5rem);
   }
 
-  .hero {
-    padding-top: 0.5rem;
-  }
-
-  .heroModel {
-    display: none;
+  .heroImage {
+    max-height: 22rem;
   }
 
   .overviewGrid > :global(.eyebrow) {
@@ -384,11 +442,14 @@
 
 @media (max-width: 720px) {
   .factGrid {
+    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 1.5rem;
   }
 
-  .factGrid li {
-    padding-inline: 0 0.75rem;
+  .factValue {
+    white-space: normal;
+    font-size: clamp(1.2rem, 5vw, 1.5rem);
   }
 }
 

@@ -2,16 +2,14 @@ import { Fragment, useEffect } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { ArrowRight, ChevronLeft } from "lucide-react";
 import { Explorer } from "../components/module/Explorer";
-import { ModelOrbit } from "../components/ModelOrbit";
+import { ModuleStage } from "../components/module/ModuleStage";
 import { Nav } from "../components/Nav";
 import { Reveal } from "../components/Reveal";
 import { HighlightVisual } from "../components/story/HighlightVisual";
-import { SpecSheet } from "../components/story/SpecSheet";
 import { company } from "../data/content";
 import { models } from "../data/models";
 import { aside, explore } from "../data/moduleExplore";
-import { healthParams } from "../data/healthParams";
-import { moduleStories, type SpecTableDef, type StatDef } from "../data/moduleStories";
+import { moduleStories, type StatDef } from "../data/moduleStories";
 import { modules, type ModuleId } from "../data/modules";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { Closing } from "../sections/Closing";
@@ -20,7 +18,64 @@ import styles from "./ModulePage.module.css";
 /** Second sticky tank only on wide layouts — mobile keeps a single hero model. */
 const WIDE_MODULE = "(min-width: 1100px)";
 
+type Picture = { src: string; alt: string };
+
+const hero: Record<ModuleId, Picture> = {
+  dbw: { src: "/images/modules/hero-dbw.webp", alt: "Tank with its drive controls highlighted" },
+  hmps: { src: "/images/modules/hero-hmps.webp", alt: "Tank with its monitored systems highlighted" },
+  aware: { src: "/images/modules/hero-aware.webp", alt: "Tank with its cameras and sensors highlighted" },
+  nsvt: { src: "/images/modules/hero-nsvt.webp", alt: "Tank with its roof-mounted NSVT gun highlighted" },
+  isr: { src: "/images/modules/isr-drone.webp", alt: "The SENTINEL ISR quadcopter drone" },
+};
+
+type Scene = { title: string; text: string; image: Picture };
+
+const scenes: Record<ModuleId, Scene[]> = {
+  dbw: [],
+  hmps: [
+    {
+      title: "Live condition at the console.",
+      text: "HPMS converts analog engine and vehicle data into digital readings for real-time monitoring, enabling early fault detection and timely action. Available parameters vary by platform configuration.",
+      image: {
+        src: "/images/modules/hero-hmps.webp",
+        alt: "Tank with its monitored systems highlighted",
+      },
+    },
+  ],
+  aware: [
+    {
+      title: "One panoramic picture.",
+      text: "Day and thermal cameras fuse into a continuous panoramic view. Edge AI detects and tracks activity onboard, with no cloud link.",
+      image: {
+        src: "/images/modules/tank-top.webp",
+        alt: "Top view line drawing of the tank",
+      },
+    },
+  ],
+  nsvt: [
+    {
+      title: "Lay from the console.",
+      text: "Motorised actuation enables console-based NSVT gun positioning with human-in-the-loop firing control, automatic safe-state response on link loss, and full manual override.",
+      image: {
+        src: "/images/modules/nsvt-gun.webp",
+        alt: "NSVT heavy machine gun shown from two angles",
+      },
+    },
+  ],
+  isr: [
+    {
+      title: "Eyes beyond the next ridge.",
+      text: "A vehicle-launched ISR drone enhances battlefield awareness through aerial surveillance, threat alerts, and airborne network relay. Availability depends on platform configuration.",
+      image: {
+        src: "/images/modules/isr-drone.webp",
+        alt: "The SENTINEL ISR quadcopter drone",
+      },
+    },
+  ],
+};
+
 function formatStat(s: StatDef) {
+  if (typeof s.value === "string") return s.value;
   return `${s.prefix ?? ""}${s.value}${s.suffix ?? ""}`;
 }
 
@@ -33,17 +88,6 @@ function Emphasis({ text }: { text: string }) {
       )}
     </>
   );
-}
-
-function specTables(id: ModuleId): SpecTableDef[] {
-  if (id !== "hmps") return moduleStories[id].specs;
-  return [
-    {
-      title: "13 monitored parameters",
-      columns: ["#", "Parameter", "Unit", "Note"],
-      rows: healthParams.map((p) => [String(p.n), p.name, p.unit || "—", p.note]),
-    },
-  ];
 }
 
 function modelFor(id: ModuleId) {
@@ -66,6 +110,7 @@ export function ModulePage() {
   if (!mod) return <Navigate to="/" replace />;
 
   const story = moduleStories[mod.id];
+  const picture = hero[mod.id];
   const exp = explore[mod.id];
   const extra = aside[mod.id];
   const next = modules[mod.index % modules.length];
@@ -76,11 +121,6 @@ export function ModulePage() {
     <>
       <Nav />
       <main key={mod.id}>
-        {!wide ? (
-          <div className={`container-wide ${styles.stickyModel}`}>
-            <ModelOrbit eager src={src} label={modelLabel(mod.id)} />
-          </div>
-        ) : null}
         <header className={styles.hero}>
           <div className={`container-wide ${styles.heroGrid}`}>
             <div className={styles.heroCopy}>
@@ -94,11 +134,14 @@ export function ModulePage() {
               <h1 className={styles.title}>{story.headline}</h1>
               <p className={styles.lede}>{story.lede}</p>
             </div>
-            {wide ? (
-              <div className={styles.heroModel}>
-                <ModelOrbit eager src={src} label={modelLabel(mod.id)} />
-              </div>
-            ) : null}
+            <img
+              className={styles.heroImage}
+              src={picture.src}
+              alt={picture.alt}
+              width={1024}
+              height={mod.id === "isr" ? 584 : 576}
+              fetchPriority="high"
+            />
           </div>
         </header>
 
@@ -126,6 +169,28 @@ export function ModulePage() {
           </div>
         </section>
 
+        {scenes[mod.id].map((scene, i) => (
+          <section key={scene.title} className={styles.scene}>
+            <div
+              className={`container-wide ${styles.sceneGrid}`}
+              data-flip={i % 2 === 1 || undefined}
+            >
+              <Reveal y={12} className={styles.sceneCopy}>
+                <h2 className={styles.sceneTitle}>{scene.title}</h2>
+                <p className={styles.sceneText}>{scene.text}</p>
+              </Reveal>
+              <Reveal y={12} className={styles.sceneImage}>
+                <img
+                  src={scene.image.src}
+                  alt={scene.image.alt}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </Reveal>
+            </div>
+          </section>
+        ))}
+
         <section className={styles.explore} aria-labelledby="explore-title">
           <div className="container-wide">
             <div className={styles.sectionHead}>
@@ -135,17 +200,28 @@ export function ModulePage() {
               </h2>
               <p className={styles.hint}>{exp.hint}</p>
             </div>
-            <div className={wide ? styles.exploreGrid : styles.exploreSolo}>
-              <Explorer items={exp.items} />
-              {wide ? (
-                <ModelOrbit
+            {wide ? (
+              <div className={styles.exploreGrid}>
+                <Explorer items={exp.items} />
+                <ModuleStage
+                  id={mod.id}
                   eager
                   className={styles.exploreModel}
                   src={src}
                   label={modelLabel(mod.id)}
                 />
-              ) : null}
-            </div>
+              </div>
+            ) : (
+              /* Sticky only while the explorer list scrolls — wrapper bounds the pin. */
+              <div className={styles.mobileExplore}>
+                <div className={styles.stickyModel}>
+                  <ModuleStage id={mod.id} eager src={src} label={modelLabel(mod.id)} />
+                </div>
+                <div className={styles.exploreSolo}>
+                  <Explorer items={exp.items} />
+                </div>
+              </div>
+            )}
           </div>
         </section>
 
@@ -182,21 +258,12 @@ export function ModulePage() {
               {story.highlights.map((h, i) => (
                 <li key={h.title}>
                   <span className={styles.colNum}>{String(i + 1).padStart(2, "0")}</span>
-                  <HighlightVisual icon={h.icon} />
+                  <HighlightVisual visual={h.visual} />
                   <h3 className={styles.colTitle}>{h.title}</h3>
                   <p className={styles.colText}>{h.text}</p>
                 </li>
               ))}
             </ul>
-          </div>
-        </section>
-
-        <section className={styles.specs} aria-labelledby="specs-title">
-          <div className="container-wide">
-            <h2 id="specs-title" className={styles.h2}>
-              Specifications
-            </h2>
-            <SpecSheet tables={specTables(mod.id)} />
           </div>
         </section>
 
