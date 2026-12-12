@@ -316,6 +316,12 @@ export function TankJourney({ ready }: TankJourneyProps) {
           </div>
         ))}
 
+        {/* Phone only: cue that journey cards scroll left → right */}
+        <p data-cards-cue className={styles.cardsCue} aria-hidden="true">
+          <span>Scroll</span>
+          <ArrowRight size={14} strokeWidth={2.4} />
+        </p>
+
         <nav data-rail className={styles.rail} aria-label="Module story">
           {chapterModules.map((mod, c) => (
             <button

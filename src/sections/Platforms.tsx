@@ -8,8 +8,6 @@ import styles from "./Platforms.module.css";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const MOBILE_MQ = "(max-width: 820px)";
-
 /** Kill the journey sticky pin so chapter UI cannot paint over this section. */
 function setJourneyPinHidden(hidden: boolean) {
   const journeyPin = document.querySelector<HTMLElement>("#top [data-pin]");
@@ -33,37 +31,10 @@ export function Platforms() {
   const sectionRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLUListElement>(null);
-  const viewportRef = useRef<HTMLDivElement>(null);
   const reduced = usePrefersReducedMotion();
   const [active, setActive] = useState<(typeof platforms)[number]["id"]>(
     platforms[0].id,
   );
-  const [isMobile, setIsMobile] = useState(() =>
-    typeof window !== "undefined" ? window.matchMedia(MOBILE_MQ).matches : false,
-  );
-  const [showScrollHint, setShowScrollHint] = useState(true);
-
-  useEffect(() => {
-    const mq = window.matchMedia(MOBILE_MQ);
-    const onChange = () => setIsMobile(mq.matches);
-    onChange();
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-
-  /* Mobile / reduced-motion: native horizontal swipe — hide hint once scrolled. */
-  useEffect(() => {
-    if (!isMobile && !reduced) return;
-    const viewport = viewportRef.current;
-    if (!viewport) return;
-
-    const onScroll = () => {
-      if (viewport.scrollLeft > 24) setShowScrollHint(false);
-    };
-    onScroll();
-    viewport.addEventListener("scroll", onScroll, { passive: true });
-    return () => viewport.removeEventListener("scroll", onScroll);
-  }, [isMobile, reduced]);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -80,8 +51,7 @@ export function Platforms() {
     window.addEventListener("scroll", syncJourneyHide, { passive: true });
     window.addEventListener("resize", syncJourneyHide);
 
-    /* Phone: no GSAP pin — swipe the strip instead. */
-    if (reduced || isMobile) {
+    if (reduced) {
       return () => {
         window.removeEventListener("scroll", syncJourneyHide);
         window.removeEventListener("resize", syncJourneyHide);
@@ -90,8 +60,7 @@ export function Platforms() {
     }
 
     // Distance the strip must travel so the last tile ends near the right edge.
-    const distance = () =>
-      Math.max(window.innerWidth * 0.55, track.scrollWidth - window.innerWidth);
+    const distance = () => Math.max(window.innerWidth * 0.55, track.scrollWidth - window.innerWidth);
 
     const ctx = gsap.context(() => {
       gsap.fromTo(
@@ -153,9 +122,7 @@ export function Platforms() {
       setJourneyPinHidden(false);
       ctx.revert();
     };
-  }, [reduced, isMobile]);
-
-  const swipeMode = reduced || isMobile;
+  }, [reduced]);
 
   return (
     <section
@@ -166,32 +133,15 @@ export function Platforms() {
     >
       <div
         ref={pinRef}
-        className={cn(styles.pin, swipeMode && styles.pinStatic)}
+        className={cn(styles.pin, reduced && styles.pinStatic)}
       >
         <div className="container-wide">
           <p className="eyebrow">{platformsCopy.eyebrow}</p>
           <h2 className={styles.headline}>{platformsCopy.headline}</h2>
           <p className={styles.body}>{platformsCopy.body}</p>
-          {swipeMode ? (
-            <p
-              className={cn(
-                styles.scrollHint,
-                !showScrollHint && styles.scrollHintHidden,
-              )}
-              aria-hidden={!showScrollHint}
-            >
-              Scroll
-              <span className={styles.scrollArrow} aria-hidden="true">
-                →
-              </span>
-            </p>
-          ) : null}
         </div>
 
-        <div
-          ref={viewportRef}
-          className={cn(styles.viewport, swipeMode && styles.viewportScroll)}
-        >
+        <div className={cn(styles.viewport, reduced && styles.viewportScroll)}>
           <ul ref={trackRef} className={styles.track}>
             {platforms.map((p) => (
               <li key={p.id} className={styles.item}>
