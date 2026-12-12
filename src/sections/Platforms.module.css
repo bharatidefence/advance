@@ -199,11 +199,14 @@
 
   .track {
     padding-block: 0.15rem;
+    /* Keep T-72 flush in the left gutter — no oversized desktop inset on phone */
+    padding-inline-start: var(--gutter);
     padding-inline-end: max(var(--gutter), 18vw);
   }
 
   .tile {
-    width: min(78vw, 340px);
+    /* Wide enough that T-72 dominates the first view; T-90 only peeks */
+    width: min(86vw, 360px);
   }
 
   .tileText {

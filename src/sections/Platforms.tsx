@@ -93,8 +93,8 @@ export function Platforms() {
       };
     });
 
-    // Phone: scrub without pin. Start ONLY once the section is actually on screen
-    // (not at 80% — that shifted T-72/T-90 off before Platforms was readable).
+    // Phone: scrub without pin. Keep x=0 (T-72 fully on screen) until the section
+    // has settled under the nav — starting earlier was already showing T-90.
     mm.add("(max-width: 820px)", () => {
       gsap.set(track, { x: 0 });
       const tween = gsap.fromTo(
@@ -106,14 +106,23 @@ export function Platforms() {
           immediateRender: false,
           scrollTrigger: {
             trigger: section,
-            // Progress stays 0 until the section top sits near the top of the phone.
-            start: "top 18%",
+            // Nav sits ~64–72px; progress stays 0 while Platforms is being read.
+            start: "top 72px",
             end: () => `+=${distancePhone()}`,
-            scrub: 0.55,
+            scrub: 0.45,
             invalidateOnRefresh: true,
             fastScrollEnd: true,
-            onUpdate: syncJourneyHide,
-            onRefresh: syncJourneyHide,
+            onUpdate: (self) => {
+              syncJourneyHide();
+              // Hard clamp: never drift the strip before the start line.
+              if (self.progress <= 0) gsap.set(track, { x: 0 });
+            },
+            onRefresh: (self) => {
+              syncJourneyHide();
+              if (self.progress <= 0) gsap.set(track, { x: 0 });
+            },
+            onEnter: () => gsap.set(track, { x: 0 }),
+            onLeaveBack: () => gsap.set(track, { x: 0 }),
           },
         },
       );
