@@ -15,6 +15,13 @@ const PHRASES = [
   "make money",
   "loan offer",
   "weight loss",
+  "telegram @",
+  "whatsapp me",
+  "investment opportunity",
+  "double your",
+  "nigerian",
+  "prize winner",
+  "free followers",
 ];
 
 const DISPOSABLE = new Set([

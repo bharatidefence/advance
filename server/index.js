@@ -30,7 +30,7 @@ app.disable("x-powered-by");
 app.use(
   cors({
     origin: [...localOrigins, ...allowedOrigins],
-    methods: ["GET", "POST", "OPTIONS"],
+    methods: ["GET", "POST", "DELETE", "OPTIONS"],
   }),
 );
 app.use(express.json({ limit: "32kb" }));

@@ -132,34 +132,44 @@ export function TankJourney({ ready }: TankJourneyProps) {
     return () => mq.removeEventListener("change", sync);
   }, []);
 
-  // Lock pin height in px — iOS toolbar toggles change innerHeight and shake sticky layout.
-  // On phone use the visible viewport only (no Math.max with innerHeight) so scrolling
-  // does not inflate the sticky stage into a taller-than-screen "fullscreen" panel.
+  // Lock pin height in px. On phone: freeze once — do NOT follow visualViewport
+  // growth when the URL bar hides (that was expanding the sticky stage to
+  // "fullscreen" mid-scroll).
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
     let width = window.innerWidth;
-    const lock = () => {
-      const vv = Math.round(window.visualViewport?.height || window.innerHeight);
+    let phoneLocked = false;
+    const lock = (force = false) => {
       const phone = window.matchMedia("(max-width: 820px)").matches;
-      section.style.setProperty(
-        "--pin-h",
-        `${phone ? vv : Math.max(vv, window.innerHeight)}px`,
-      );
+      if (phone) {
+        if (phoneLocked && !force) return;
+        const h = Math.round(window.visualViewport?.height || window.innerHeight);
+        section.style.setProperty("--pin-h", `${h}px`);
+        phoneLocked = true;
+        return;
+      }
+      phoneLocked = false;
+      const vv = Math.round(window.visualViewport?.height || window.innerHeight);
+      section.style.setProperty("--pin-h", `${Math.max(vv, window.innerHeight)}px`);
     };
-    lock();
+    lock(true);
     const onResize = () => {
       if (window.innerWidth === width) return;
       width = window.innerWidth;
-      lock();
+      phoneLocked = false;
+      lock(true);
+    };
+    const onOrient = () => {
+      phoneLocked = false;
+      // Wait a tick for the new visual viewport after rotate.
+      window.setTimeout(() => lock(true), 120);
     };
     window.addEventListener("resize", onResize, { passive: true });
-    window.addEventListener("orientationchange", lock, { passive: true });
-    window.visualViewport?.addEventListener("resize", lock, { passive: true });
+    window.addEventListener("orientationchange", onOrient, { passive: true });
     return () => {
       window.removeEventListener("resize", onResize);
-      window.removeEventListener("orientationchange", lock);
-      window.visualViewport?.removeEventListener("resize", lock);
+      window.removeEventListener("orientationchange", onOrient);
     };
   }, []);
 

@@ -2,6 +2,7 @@ import { Router } from "express";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { query } from "../db.js";
 import { limited } from "../lib/limit.js";
+import { detectSpam } from "../lib/spam.js";
 
 const router = Router();
 
@@ -324,6 +325,91 @@ router.post("/messages/:id/spam", requireAuth, async (req, res) => {
   } catch (err) {
     console.error("[admin/spam]", err);
     res.status(500).json({ error: "Could not update message." });
+  }
+});
+
+router.delete("/messages/:id", requireAuth, async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id) || id < 1) {
+    res.status(400).json({ error: "Invalid id." });
+    return;
+  }
+  try {
+    await query(`DELETE FROM contact_messages WHERE id = :id`, { id });
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("[admin/delete]", err);
+    res.status(500).json({ error: "Could not delete message." });
+  }
+});
+
+router.post("/messages/bulk-delete", requireAuth, async (req, res) => {
+  const raw = Array.isArray(req.body?.ids) ? req.body.ids : [];
+  const ids = [...new Set(raw.map((n) => Number(n)).filter((n) => Number.isFinite(n) && n > 0))].slice(
+    0,
+    500,
+  );
+  if (!ids.length) {
+    res.status(400).json({ error: "No messages selected." });
+    return;
+  }
+  try {
+    const placeholders = ids.map((_, i) => `:id${i}`).join(",");
+    const params = Object.fromEntries(ids.map((id, i) => [`id${i}`, id]));
+    await query(`DELETE FROM contact_messages WHERE id IN (${placeholders})`, params);
+    res.json({ ok: true, deleted: ids.length });
+  } catch (err) {
+    console.error("[admin/bulk-delete]", err);
+    res.status(500).json({ error: "Could not delete messages." });
+  }
+});
+
+router.post("/messages/rescan-spam", requireAuth, async (req, res) => {
+  const raw = Array.isArray(req.body?.ids) ? req.body.ids : [];
+  const ids = [...new Set(raw.map((n) => Number(n)).filter((n) => Number.isFinite(n) && n > 0))].slice(
+    0,
+    500,
+  );
+  try {
+    const rows = ids.length
+      ? await query(
+          `SELECT id, name, email, phone, organisation, message FROM contact_messages
+            WHERE id IN (${ids.map((_, i) => `:id${i}`).join(",")})`,
+          Object.fromEntries(ids.map((id, i) => [`id${i}`, id])),
+        )
+      : await query(
+          `SELECT id, name, email, phone, organisation, message FROM contact_messages
+            ORDER BY created_at DESC LIMIT 500`,
+        );
+
+    let flagged = 0;
+    let cleared = 0;
+    for (const row of rows) {
+      const verdict = detectSpam({
+        name: row.name,
+        email: row.email,
+        phone: row.phone,
+        organisation: row.organisation,
+        message: row.message,
+      });
+      await query(
+        `UPDATE contact_messages
+            SET is_spam = :spam, spam_score = :score, spam_reasons = :reasons, spam_checked = 1
+          WHERE id = :id`,
+        {
+          id: row.id,
+          spam: verdict.spam ? 1 : 0,
+          score: verdict.score,
+          reasons: verdict.reasons.join(" · ").slice(0, 500),
+        },
+      );
+      if (verdict.spam) flagged += 1;
+      else cleared += 1;
+    }
+    res.json({ ok: true, scanned: rows.length, flagged, cleared });
+  } catch (err) {
+    console.error("[admin/rescan]", err);
+    res.status(500).json({ error: "Could not rescan spam." });
   }
 });
 

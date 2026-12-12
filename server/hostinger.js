@@ -49,7 +49,7 @@ app.use(
       if (!allowedOrigins.length) return cb(null, !isProd);
       return cb(null, allowedOrigins.includes(origin));
     },
-    methods: ["GET", "POST", "OPTIONS"],
+    methods: ["GET", "POST", "DELETE", "OPTIONS"],
   }),
 );
 app.use(express.json({ limit: "32kb" }));

@@ -466,6 +466,11 @@
 
 /* ---------------- tablet / phone ---------------- */
 @media (max-width: 820px) {
+  /* Visible viewport only — 100lvh made the sticky stage jump to fullscreen when the URL bar hid. */
+  .journey {
+    --pin-h: 100svh;
+  }
+
   .orb,
   .orbSoft {
     display: none;
