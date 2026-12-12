@@ -60,7 +60,8 @@ export function Platforms() {
     }
 
     // Distance the strip must travel so the last tile ends near the right edge.
-    const distance = () => Math.max(window.innerWidth * 0.55, track.scrollWidth - window.innerWidth);
+    const distance = () =>
+      Math.max(window.innerWidth * 0.55, track.scrollWidth - window.innerWidth);
 
     const ctx = gsap.context(() => {
       gsap.fromTo(

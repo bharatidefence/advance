@@ -10,8 +10,8 @@ const root = dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: join(root, ".env") });
 
 const DB_NAME = process.env.DB_NAME || "bharati_advance";
-const DB_USER = process.env.DB_USER || "admin@bharatidefence";
-const DB_PASSWORD = process.env.DB_PASSWORD || "Bharati@50";
+const DB_USER = process.env.DB_USER || "bharati_app";
+const DB_PASSWORD = process.env.DB_PASSWORD || "change_me";
 const ROOT_USER = process.env.MYSQL_ROOT_USER || "root";
 const ROOT_PASSWORD = process.env.MYSQL_ROOT_PASSWORD || "";
 

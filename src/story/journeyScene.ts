@@ -182,7 +182,6 @@ export function createJourney(
   const stage = q<HTMLElement>("[data-stage]");
   const heroEl = q<HTMLElement>("[data-hero]");
   const cueEl = q<HTMLElement>("[data-cue]");
-  const cardsCueEl = q<HTMLElement>("[data-cards-cue]");
   const railEl = q<HTMLElement>("[data-rail]");
   const chapterEls = Array.from(section.querySelectorAll<HTMLElement>("[data-chapter]"));
   const reticle = q<HTMLElement>("[data-reticle]");
@@ -650,19 +649,6 @@ export function createJourney(
   let lastPinActive: boolean | null = null;
   const promiseEl = document.getElementById("promise");
   const colEls = Array.from(section.querySelectorAll<HTMLElement>("[data-col]"));
-  /** Phone strip: which chapters already got a left→right peek nudge. */
-  const stripNudged = new Set<number>();
-  /** Phone strip: user has scrolled this chapter — hide the Scroll → cue. */
-  const stripScrolled = new Set<number>();
-  const stripScrollHandlers = colEls.map((col) => {
-    const handler = () => {
-      const idx = Number(col.dataset.col);
-      if (!Number.isFinite(idx)) return;
-      if (col.scrollLeft > 12) stripScrolled.add(idx);
-    };
-    col.addEventListener("scroll", handler, { passive: true });
-    return { col, handler };
-  });
 
   const tick = (now: number) => {
     raf = requestAnimationFrame(tick);
@@ -951,30 +937,14 @@ export function createJourney(
     });
 
     // Park / show the active strip, then attach leaders from settled card boxes.
-    let activeStrip: HTMLElement | null = null;
     colEls.forEach((col) => {
       const idx = Number(col.dataset.col);
       const on = Number.isFinite(idx) && chapterAlpha[idx] > 0.02;
       const next = on ? "true" : "false";
       if (col.dataset.active !== next) {
         col.dataset.active = next;
-        if (on && phone) {
-          col.scrollLeft = 0;
-          // One soft peek so the left → right strip is obvious.
-          if (!stripNudged.has(idx) && !state.reduced) {
-            stripNudged.add(idx);
-            window.setTimeout(() => {
-              if (col.dataset.active !== "true" || stripScrolled.has(idx)) return;
-              col.scrollTo({ left: Math.min(56, col.scrollWidth * 0.12), behavior: "smooth" });
-              window.setTimeout(() => {
-                if (col.dataset.active !== "true" || stripScrolled.has(idx)) return;
-                col.scrollTo({ left: 0, behavior: "smooth" });
-              }, 520);
-            }, 420);
-          }
-        }
+        if (on && phone) col.scrollLeft = 0;
       }
-      if (on) activeStrip = col;
       if (phone && on && updateLeaders) {
         const ch = chapterEls[idx];
         if (ch) {
@@ -985,24 +955,6 @@ export function createJourney(
         col.style.top = "";
       }
     });
-
-    // Phone: "Scroll →" cue on the journey cards strip (not Platforms).
-    if (cardsCueEl) {
-      const showCue =
-        phone &&
-        !!activeStrip &&
-        activeStrip.scrollWidth > activeStrip.clientWidth + 24 &&
-        !stripScrolled.has(Number(activeStrip.dataset.col));
-      if (showCue && activeStrip) {
-        const top = activeStrip.style.top || `${Math.round(activeStrip.offsetTop)}px`;
-        cardsCueEl.style.top = `calc(${top} + 0.35rem)`;
-        cardsCueEl.style.opacity = "1";
-        cardsCueEl.style.visibility = "visible";
-      } else {
-        cardsCueEl.style.opacity = "0";
-        cardsCueEl.style.visibility = "hidden";
-      }
-    }
 
     if (updateLeaders) {
       cards.forEach((rt) => {
@@ -1133,7 +1085,6 @@ export function createJourney(
     io.disconnect();
     ro.disconnect();
     window.removeEventListener("pointermove", onPointer);
-    stripScrollHandlers.forEach(({ col, handler }) => col.removeEventListener("scroll", handler));
     domeFx?.dispose();
     geometries.forEach((g) => g.dispose());
     disposables.forEach((d) => d.dispose());

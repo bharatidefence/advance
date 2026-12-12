@@ -46,3 +46,7 @@ source-models/
 # Project documents and presentations (kept locally, not in the repo)
 *.docx
 *.pptx
+
+# Local backup / scratch model exports
+*-previous.glb
+*-backup.glb

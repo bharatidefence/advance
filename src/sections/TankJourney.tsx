@@ -1,6 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { company, credibility, heroBadges } from "../data/content";
@@ -287,10 +285,7 @@ export function TankJourney({ ready }: TankJourneyProps) {
                 </div>
               ))}
             </dl>
-            <Link to={`/modules/${mod.id}`} className={styles.explore}>
-              Explore
-              <ArrowRight size={16} aria-hidden="true" />
-            </Link>
+            {/* Explore CTA hidden for now — restore Link to `/modules/${mod.id}` when ready */}
           </article>
         ))}
 
@@ -315,12 +310,6 @@ export function TankJourney({ ready }: TankJourneyProps) {
             )}
           </div>
         ))}
-
-        {/* Phone only: cue that journey cards scroll left → right */}
-        <p data-cards-cue className={styles.cardsCue} aria-hidden="true">
-          <span>Scroll</span>
-          <ArrowRight size={14} strokeWidth={2.4} />
-        </p>
 
         <nav data-rail className={styles.rail} aria-label="Module story">
           {chapterModules.map((mod, c) => (

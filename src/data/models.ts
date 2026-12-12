@@ -1,9 +1,6 @@
 /**
- * Model files served from /public/models.
- *
- * `tank` is the T-72 with the NSVT roof gun already attached (WebP textures ~4 MB).
- * `drone` is the animated camera quadcopter (hover clip kept; exploded/step clips stripped).
- * Raw source: source-models/animated_drone_with_camera_free.glb. Optimised to webp + meshopt.
+ * Web-ready GLBs in /public/models (only these two ship).
+ * Raw CAD lives in source-models/ (gitignored).
  */
 export const models = {
   tank: "/models/t72.glb",
