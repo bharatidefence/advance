@@ -493,6 +493,11 @@
     display: none;
   }
 
+  /* Chapter copy wins the crossfade — hero sits underneath while it clears. */
+  .heroShell {
+    z-index: 3;
+  }
+
   .hero {
     /* Clear fixed nav + blur; keep copy in the upper band above the tank */
     top: calc(7.25rem + env(safe-area-inset-top));
@@ -532,6 +537,7 @@
 
   .chapter,
   .chapterRight {
+    z-index: 6;
     inset-block: auto;
     top: calc(6.35rem + env(safe-area-inset-top));
     left: var(--gutter);
@@ -554,16 +560,22 @@
   }
 
   .lead {
-    margin-bottom: 0;
+    margin-bottom: 0.55rem;
     font-size: 0.95rem;
     max-width: 28ch;
   }
 
-  /* Phone: cards carry the detail — keep the header band short */
+  /* Phone: cards carry the detail — keep body/stats off, keep Explore. */
   .body,
-  .stats,
-  .explore {
+  .stats {
     display: none;
+  }
+
+  .explore {
+    display: inline-flex;
+    margin-top: 0;
+    font-size: 0.88rem;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .reticle {

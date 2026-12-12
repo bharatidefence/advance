@@ -41,7 +41,7 @@ export function GlassSelect({ label, name, options, defaultValue }: Props) {
   const selected = Math.max(0, options.indexOf(value));
   const [active, setActive] = useState(selected);
 
-  const trigger = useLiquidGlass(triggerRef, { radius: 14, bezel: 12, thickness: 12 });
+  // Closed trigger matches BDIL flat inputs — liquid glass only on the open menu.
   const menu = useLiquidGlass(menuRef, {
     radius: 20,
     bezel: 24,
@@ -49,10 +49,8 @@ export function GlassSelect({ label, name, options, defaultValue }: Props) {
     active: open,
   });
 
-  // The open list is always engaged; the trigger swells only while hovered.
   useEffect(() => {
     menu.engage(open);
-    trigger.engage(open);
     // engage() only touches refs, so it is safe to call from this effect.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
@@ -161,21 +159,12 @@ export function GlassSelect({ label, name, options, defaultValue }: Props) {
         aria-labelledby={`${labelId} ${triggerId}`}
         aria-activedescendant={open ? optionId(active) : undefined}
         className={styles.trigger}
-        style={{ backdropFilter: trigger.backdropFilter }}
-        onPointerEnter={(e) => {
-          trigger.engage(true);
-          trackLight(e);
-        }}
-        onPointerMove={trackLight}
-        onPointerLeave={() => trigger.engage(open)}
         onClick={() => (open ? setOpen(false) : openMenu())}
         onKeyDown={onKeyDown}
       >
         <span>{value}</span>
         <ChevronDown size={18} aria-hidden="true" className={styles.chevron} />
       </button>
-
-      {trigger.filter}
 
       {open ? (
         <>

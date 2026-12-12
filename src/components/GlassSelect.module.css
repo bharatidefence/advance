@@ -6,12 +6,43 @@
 }
 
 .label {
-  font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.85rem;
+  font-weight: 560;
+  color: rgba(255, 255, 255, 0.82);
 }
 
-/* Shared glass surface */
-.trigger,
+/* Match BDIL contact input chrome on the closed trigger. */
+.trigger {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.7rem 0.85rem;
+  font: inherit;
+  font-size: 16px;
+  text-align: left;
+  color: var(--color-white);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .trigger:hover {
+    border-color: rgba(255, 255, 255, 0.42);
+  }
+}
+
 .menu {
   position: relative;
   --gx: 50%;
@@ -21,25 +52,6 @@
   box-shadow:
     inset 0 0 18px rgba(255, 255, 255, 0.05),
     0 1px 2px rgba(0, 0, 0, 0.4);
-}
-
-.trigger {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  width: 100%;
-  padding: 0.8rem 1rem;
-  font: inherit;
-  font-size: 1rem;
-  text-align: left;
-  color: var(--color-white);
-  border: 0;
-  border-radius: 14px;
-  cursor: pointer;
-  outline: none;
-  transition: transform var(--duration-med) var(--ease-out);
 }
 
 /* Open list: near-opaque so the form behind never shows through the text */
@@ -61,8 +73,7 @@
   animation: menuIn 0.18s var(--ease-out);
 }
 
-/* Specular rim, drifting slowly so the edge catches light like liquid */
-.trigger::before,
+/* Menu keeps a soft glass rim; the closed trigger matches plain inputs. */
 .menu::before {
   content: "";
   position: absolute;
@@ -88,8 +99,6 @@
   pointer-events: none;
 }
 
-/* Pointer sheen: a soft light that follows the cursor across the glass */
-.trigger::after,
 .menu::after {
   content: "";
   position: absolute;
@@ -102,15 +111,16 @@
   transition: opacity var(--duration-med) var(--ease-out);
 }
 
-.trigger:hover::after,
 .menu:hover::after {
   opacity: 1;
 }
 
+.trigger:focus,
 .trigger:focus-visible {
-  box-shadow:
-    inset 0 0 18px rgba(255, 255, 255, 0.05),
-    0 0 0 2px rgba(255, 255, 255, 0.55);
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: none;
 }
 
 .chevron {
@@ -162,12 +172,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .menu,
-  .trigger::before,
   .menu::before {
     animation: none;
   }
   .chevron,
-  .trigger::after,
   .menu::after {
     transition: none;
   }

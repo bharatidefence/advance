@@ -683,7 +683,7 @@ export function createJourney(
 
     const time = state.reduced ? 0 : now / 1000;
     const narrow = layout.narrow;
-    const { TOTAL: tot } = timelineFor(narrow);
+    const { TRANS: T, TOTAL: tot } = timelineFor(narrow);
     const damp = narrow ? SCROLL_DAMP_PHONE : SCROLL_DAMP;
 
     // Scroll progress, eased so the tank glides instead of snapping to each wheel notch.
@@ -698,7 +698,8 @@ export function createJourney(
     const introT = introStart === null ? 0 : clamp01((now - introStart) / INTRO_MS);
     const intro = easeOut(introT);
 
-    const heroVis = 1 - smooth(0.1, 0.9, u);
+    // Clear hero by the end of the first chapter move — phone TRANS ends at 0.4, not 0.9.
+    const heroVis = 1 - smooth(T[0][0], T[0][1], u);
     // NSVT/ISR need the drone GLB — start fetching before those chapters, not on first paint.
     // NSVT/ISR — fire earlier on the short phone timeline.
     if (u > (narrow ? 2.4 : 4.8)) ensureDrones();
@@ -733,9 +734,12 @@ export function createJourney(
 
     // Overlays.
     const heroRise = smooth(0, 0.5, introT);
-    heroEl.style.opacity = String(heroVis * heroRise);
+    const heroAlpha = heroVis * heroRise;
+    heroEl.style.opacity = String(heroAlpha);
+    heroEl.style.visibility = heroAlpha < 0.02 ? "hidden" : "visible";
     heroEl.style.transform = `translate3d(0, ${-(1 - heroVis) * 36}px, 0)`;
     cueEl.style.opacity = String(heroVis * smooth(0.6, 1, introT));
+    cueEl.style.visibility = heroVis < 0.02 ? "hidden" : "visible";
     railEl.style.opacity = String(1 - heroVis);
     railEl.style.pointerEvents = heroVis < 0.4 ? "auto" : "none";
 
