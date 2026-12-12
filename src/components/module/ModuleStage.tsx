@@ -20,7 +20,6 @@ const DBW_CONTROLS = [
   "Throttle",
   "Steering",
   "Gear select",
-  "Turret",
 ];
 
 const HMPS_VITALS = [

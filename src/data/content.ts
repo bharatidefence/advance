@@ -53,32 +53,38 @@ export const promise = {
   ],
 } as const;
 
-/** Platform compatibility — three domain cards (replaces named vehicle tiles). */
+/** Compatible platforms — naming matches the SENTINEL PPT. */
 export const platforms = [
   {
-    id: "land",
-    name: "Land",
-    meta: "Armoured and tactical vehicles",
+    id: "t72",
+    name: "T-72",
+    meta: "Main battle tank",
     image: "/images/platform-t72.jpg",
   },
   {
-    id: "air",
-    name: "Air",
-    meta: "Aerial platforms",
-    image: "/images/platform-arjun.jpg",
+    id: "t90",
+    name: "T-90",
+    meta: "Main battle tank",
+    image: "/images/platform-t90.jpg",
   },
   {
-    id: "maritime",
-    name: "Maritime",
-    meta: "Surface vessels",
+    id: "bmp",
+    name: "BMP-II",
+    meta: "Infantry combat vehicle",
     image: "/images/platform-bmp.jpg",
+  },
+  {
+    id: "arjun",
+    name: "Arjun MBT",
+    meta: "Main battle tank",
+    image: "/images/platform-arjun.jpg",
   },
 ] as const;
 
 export const platformsCopy = {
-  eyebrow: "Platform compatibility",
-  headline: "Land. Air. Maritime.",
-  body: "One open, modular architecture, configured for land, air and maritime platforms. Each installation is engineered to the host platform's requirements.",
+  eyebrow: "Platform agnostic",
+  headline: "Compatible platforms",
+  body: "SENTINEL is a wrap-around autonomous kit engineered for quick install on T-72, T-90, BMP-II and Arjun MBT — no permanent modification to the host vehicle.",
 } as const;
 
 export const contact = {

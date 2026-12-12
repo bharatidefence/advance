@@ -403,9 +403,15 @@
     color var(--duration-fast) var(--ease-out);
 }
 
-.explore:hover {
-  gap: 0.7rem;
-  color: var(--color-ocean-deep);
+@media (hover: hover) {
+  .explore:hover {
+    gap: 0.7rem;
+    color: var(--color-ocean-deep);
+  }
+
+  .railItem:hover {
+    color: var(--color-ink);
+  }
 }
 
 /* ---------------- progress rail ---------------- */
@@ -438,10 +444,6 @@
   transition:
     background 180ms ease-out,
     color 180ms ease-out;
-}
-
-.railItem:hover {
-  color: var(--color-ink);
 }
 
 .railIndex {
@@ -582,7 +584,10 @@
   }
 
   .railItem {
-    padding-right: 0.55rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    justify-content: center;
+    padding: 0.55rem;
   }
 }
 

@@ -89,18 +89,20 @@
   background: var(--color-white);
 }
 
-.cta:hover {
-  background: rgba(255, 255, 255, 0.92);
+@media (hover: hover) {
+  .cta:hover {
+    background: rgba(255, 255, 255, 0.92);
+  }
+
+  .ctaGhost:hover {
+    border-color: rgba(255, 255, 255, 0.5);
+  }
 }
 
 .ctaGhost {
   color: var(--color-white);
   border: 1px solid rgba(255, 255, 255, 0.28);
   background: transparent;
-}
-
-.ctaGhost:hover {
-  border-color: rgba(255, 255, 255, 0.5);
 }
 
 .details {
@@ -193,6 +195,10 @@
 .field input:focus,
 .field textarea:focus {
   outline: none;
+}
+
+.field input:focus-visible,
+.field textarea:focus-visible {
   border-color: rgba(255, 255, 255, 0.55);
   background: rgba(255, 255, 255, 0.1);
   box-shadow: none;
@@ -240,8 +246,10 @@
   transition: background-color 99999s ease-out;
 }
 
-.submit:hover {
-  background: #e8f4f8;
+@media (hover: hover) {
+  .submit:hover {
+    background: #e8f4f8;
+  }
 }
 
 .submit:disabled {

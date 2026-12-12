@@ -16,8 +16,8 @@ export const modules: ModuleDef[] = [
     index: 1,
     short: "Drive",
     name: "Drive-by-Wire",
-    headline: "Full mobility control from the operator console.",
-    body: "Electromechanical actuators work the vehicle's existing steering, brake, throttle and gear controls on command from the console.",
+    headline: "Teleoperation for armoured vehicles.",
+    body: "SENTINEL adds remote steering, braking, throttle and gear selection to the vehicle's existing driving controls.",
     callouts: [
       "Steer + brake · Movement control",
       "Throttle + gears · Speed and gear control",
@@ -30,8 +30,8 @@ export const modules: ModuleDef[] = [
     index: 2,
     short: "Health",
     name: "Vehicle Health Monitoring",
-    headline: "Know the vehicle's condition before it becomes a fault.",
-    body: "HPMS converts analog engine and vehicle data into digital readings for real-time monitoring, enabling early fault detection and timely action. Available parameters vary by platform configuration.",
+    headline: "Real-time diagnostics at the operator console.",
+    body: "HPMS digitises key vehicle sensor signals so remote operators can monitor vehicle health in real time.",
     callouts: [
       "Live · Real-time telemetry",
       "Engine + fuel · Critical readings",
@@ -43,8 +43,8 @@ export const modules: ModuleDef[] = [
     index: 3,
     short: "360°",
     name: "360° Situational Awareness",
-    headline: "Every direction. Day and night.",
-    body: "Day and thermal cameras fuse into one continuous panoramic view at the console. Onboard AI detects and tracks ground and aerial activity at the edge, with no cloud link.",
+    headline: "All-around visibility. Day and night.",
+    body: "Day and thermal camera feeds combine into a continuous panoramic view at the operator console. Onboard AI processes imagery locally without a cloud connection. An optional upward-facing sensor extends coverage above the vehicle.",
     callouts: [
       "360° · Panoramic ground coverage",
       "Day + thermal · Day and night imaging",
@@ -57,8 +57,8 @@ export const modules: ModuleDef[] = [
     index: 4,
     short: "NSVT Gun",
     name: "NSVT Remote Weapon Control",
-    headline: "Lay the weapon from the console. The operator decides.",
-    body: "Motorised actuation enables console-based NSVT gun positioning with human-in-the-loop firing control, automatic safe-state response on link loss, and full manual override.",
+    headline: "Armoured vehicle protection against aerial threats.",
+    body: "The remotely operated NSVT supports protection against small and medium aerial threats. The operator retains firing authority, with manual override and an automatic safe state on link loss.",
     callouts: [
       "Remote · Weapon laying",
       "Human in the loop · Operator authorisation",
@@ -71,7 +71,7 @@ export const modules: ModuleDef[] = [
     short: "ISR",
     name: "ISR Drone",
     headline: "Eyes beyond the next ridge.",
-    body: "A vehicle-launched ISR drone enhances battlefield awareness through aerial surveillance, threat alerts, and airborne network relay. Availability depends on platform configuration.",
+    body: "The vehicle-launched ISR drone extends situational awareness beyond the crew's line of sight. It provides aerial surveillance, supports threat alerts and serves as an airborne communications relay. It is available as standard or optional equipment, depending on the platform configuration.",
     callouts: [
       "Aerial ISR · Extended awareness",
       "Threat alerts · Early warning",

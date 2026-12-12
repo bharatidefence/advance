@@ -131,9 +131,11 @@
   opacity: 1;
 }
 
-.trigger:focus,
-.trigger:focus-visible {
+.trigger:focus {
   outline: none;
+}
+
+.trigger:focus-visible {
   border-color: rgba(255, 255, 255, 0.55);
   background: rgba(255, 255, 255, 0.1);
   box-shadow: none;

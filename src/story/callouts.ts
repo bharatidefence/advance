@@ -38,14 +38,13 @@ export const COLUMN_SIDE: ("left" | "right")[] = ["right", "left", "right", "lef
 const C = (i: number, gap = 0.03, start = 0) => start + i * gap;
 
 export const CALLOUTS: Callout[] = [
-  /* ---- 01 Drive-by-Wire: the seven actuators ---- */
+  /* ---- 01 Drive-by-Wire: mobility actuators (no main-gun turret) ---- */
   { id: "dbw-engine", chapter: 0, kind: "spec", at: C(0), tag: "01", title: "Engine start / stop", lines: ["Remote start and stop", "Shutdown time · idle 800 RPM"], anchor: [-60, 31, 6] },
   { id: "dbw-clutch", chapter: 0, kind: "spec", at: C(1), tag: "02", title: "Clutch", lines: ["Held steady for consistent engagement", "Full travel"], anchor: [38, 26, -2] },
   { id: "dbw-brake", chapter: 0, kind: "spec", at: C(2), tag: "03", title: "Brake", lines: ["Full remote braking authority", "Strongest control in the kit"], anchor: [38, 26, 14] },
   { id: "dbw-throttle", chapter: 0, kind: "spec", at: C(3), tag: "04", title: "Throttle", lines: ["Steady engine speed", "Holds over rough ground"], anchor: [30, 29, 6] },
   { id: "dbw-steer", chapter: 0, kind: "spec", at: C(4), tag: "05", title: "Steering L + R", lines: ["Independent left and right tracks", "Clean remote turns"], anchor: [44, 24, 6] },
   { id: "dbw-gear", chapter: 0, kind: "spec", at: C(5), tag: "06", title: "Gear selection", lines: ["Shifts with clutch interlock", "Highway and top gears"], anchor: [22, 30, 0] },
-  { id: "dbw-turret", chapter: 0, kind: "spec", at: C(6), tag: "07", title: "Main gun turret", lines: ["Fine aim and rapid traverse", "Remote from the console"], anchor: [-13, 40, 6] },
 
   /* ---- 02 Health Monitoring: live readings from the real parameters ---- */
   { id: "hm-gps", chapter: 1, kind: "live", at: C(0), tag: "10", title: "GPS position & heading", live: "gps", anchor: [-30, 58, 0] },

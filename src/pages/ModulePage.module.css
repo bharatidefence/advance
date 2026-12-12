@@ -30,7 +30,15 @@
   transition: color var(--duration-fast) var(--ease-out);
 }
 
-.back:hover {
+@media (hover: hover) {
+  .back:hover {
+    color: var(--color-ink);
+  }
+}
+
+.back:focus-visible {
+  outline: 2px solid var(--color-ocean);
+  outline-offset: 3px;
   color: var(--color-ink);
 }
 
@@ -60,7 +68,7 @@
 
 /* Picture + a few words */
 .scene {
-  padding-bottom: var(--section-y);
+  padding-block: var(--section-y);
 }
 
 .sceneGrid {
@@ -213,7 +221,7 @@
 
 /* Safety layers / threat classes */
 .aside {
-  padding-top: var(--section-y);
+  padding-block: var(--section-y);
 }
 
 .rows {
@@ -347,8 +355,10 @@
   transition: transform var(--duration-med) var(--ease-out);
 }
 
-.nextLink:hover > svg {
-  transform: translateX(0.35rem);
+@media (hover: hover) {
+  .nextLink:hover > svg {
+    transform: translateX(0.35rem);
+  }
 }
 
 .nextLink:focus-visible {
@@ -401,7 +411,7 @@
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 900px) {
   .factGrid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

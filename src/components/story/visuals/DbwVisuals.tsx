@@ -162,7 +162,7 @@ export function ManualOverride() {
 /* ------------------------------------------------------------------ */
 /* Bolt-on: the clamp-on actuator pack on the real tank drawing         */
 /* ------------------------------------------------------------------ */
-const ACTUATORS = ["Engine start/stop", "Clutch", "Brake", "Throttle", "Steering L + R", "Gear selector", "Turret drive"];
+const ACTUATORS = ["Engine start/stop", "Clutch", "Brake", "Throttle", "Steering L + R", "Gear selector"];
 
 export function BoltOn() {
   return (

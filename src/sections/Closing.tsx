@@ -6,10 +6,9 @@ import { company, contact } from "../data/content";
 import { modules } from "../data/modules";
 import styles from "./Closing.module.css";
 
-// Optional: set VITE_CONTACT_ENDPOINT to POST the form as JSON to a backend
-// or form service. Without it the form opens the visitor's email app with
-// the message pre-filled.
-const endpoint = import.meta.env.VITE_CONTACT_ENDPOINT as string | undefined;
+// Local/dev: VITE_CONTACT_ENDPOINT=/api/contact (proxied to Express on :8787).
+// Without it the form opens the visitor's email app with the message pre-filled.
+const endpoint = (import.meta.env.VITE_CONTACT_ENDPOINT as string | undefined)?.trim() || undefined;
 
 type Status = "idle" | "sending" | "sent" | "error";
 

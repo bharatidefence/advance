@@ -61,7 +61,7 @@
 
 .panel {
   position: sticky;
-  top: 6rem;
+  top: calc(6rem + env(safe-area-inset-top));
   padding-top: 0.15rem;
   animation: fade 0.24s var(--ease-out);
 }
