@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
+import { Eye, EyeOff, Lock, ShieldCheck } from "lucide-react";
+import { company } from "../data/content";
 import styles from "./AdminPage.module.css";
 
 type Message = {
@@ -49,6 +51,7 @@ function formatWhen(value: string) {
 export function AdminPage() {
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY) || "");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState("");
   const [loggingIn, setLoggingIn] = useState(false);
 
@@ -230,32 +233,90 @@ export function AdminPage() {
 
   if (!token) {
     return (
-      <div className={styles.page}>
-        <div className={styles.shell}>
-          <div className={styles.brand}>
-            <h1>Contact admin</h1>
-            <Link to="/">← Site</Link>
-          </div>
-          <form className={styles.loginCard} onSubmit={onLogin}>
-            <h2 style={{ margin: 0, fontSize: "1.25rem" }}>Sign in</h2>
-            <p>Password-protected inbox for SENTINEL contact form leads.</p>
-            {loginError ? <p className={styles.error}>{loginError}</p> : null}
-            <div className={styles.field}>
-              <label htmlFor="admin-pass">Password</label>
-              <input
-                id="admin-pass"
-                type="password"
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </div>
-            <button className={styles.btn} type="submit" disabled={loggingIn}>
-              {loggingIn ? "Signing in…" : "Sign in"}
-            </button>
-          </form>
+      <div className={styles.loginPage}>
+        <div className={styles.loginAtmosphere} aria-hidden="true">
+          <img
+            className={styles.loginPhoto}
+            src="/images/platform-t72.jpg"
+            alt=""
+            decoding="async"
+          />
+          <div className={styles.loginShade} />
+          <div className={styles.loginGrid} />
         </div>
+
+        <header className={styles.loginTop}>
+          <Link to="/" className={styles.loginBrand}>
+            <img src="/logo.png" alt="" width={36} height={36} />
+            <span>
+              <strong>{company.name}</strong>
+              <small>{company.product} · secure access</small>
+            </span>
+          </Link>
+          <Link to="/" className={styles.loginBack}>
+            Back to site
+          </Link>
+        </header>
+
+        <main className={styles.loginMain}>
+          <div className={styles.loginIntro}>
+            <p className={styles.loginEyebrow}>
+              <ShieldCheck size={14} aria-hidden="true" /> Restricted
+            </p>
+            <h1 className={styles.loginProduct}>{company.product}</h1>
+            <p className={styles.loginTagline}>
+              Contact operations inbox for Bharati Advance. Authorised personnel only.
+            </p>
+          </div>
+
+          <form className={styles.loginForm} onSubmit={onLogin} noValidate>
+            <div className={styles.loginFormHead}>
+              <Lock size={18} aria-hidden="true" />
+              <div>
+                <h2>Sign in</h2>
+                <p>Enter the admin password to open the lead inbox.</p>
+              </div>
+            </div>
+
+            {loginError ? (
+              <p className={styles.loginError} role="alert">
+                {loginError}
+              </p>
+            ) : null}
+
+            <div className={styles.loginField}>
+              <label htmlFor="admin-pass">Password</label>
+              <div className={styles.loginInputWrap}>
+                <input
+                  id="admin-pass"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••••••"
+                  required
+                  autoFocus
+                />
+                <button
+                  type="button"
+                  className={styles.loginReveal}
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
+            </div>
+
+            <button className={styles.loginSubmit} type="submit" disabled={loggingIn || !password}>
+              {loggingIn ? "Verifying…" : "Enter inbox"}
+            </button>
+
+            <p className={styles.loginFoot}>
+              Sessions expire after 12 hours of inactivity. Do not share this link publicly.
+            </p>
+          </form>
+        </main>
       </div>
     );
   }
