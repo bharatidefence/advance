@@ -1,6 +1,8 @@
 # https://bharatiadvance.com
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /api/
 
 # Answer / AI crawlers (AEO)
 User-agent: GPTBot

@@ -6,6 +6,9 @@ import { HomePage } from "./pages/Home";
 const ModulePage = lazy(() =>
   import("./pages/ModulePage").then((m) => ({ default: m.ModulePage })),
 );
+const AdminPage = lazy(() =>
+  import("./pages/AdminPage").then((m) => ({ default: m.AdminPage })),
+);
 
 export default function App() {
   return (
@@ -13,6 +16,14 @@ export default function App() {
       <ScrollToTop />
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route
+          path="/admin"
+          element={
+            <Suspense fallback={null}>
+              <AdminPage />
+            </Suspense>
+          }
+        />
         <Route
           path="/modules/:id"
           element={

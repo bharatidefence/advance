@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { query } from "./db.js";
 import contactRouter from "./routes/contact.js";
+import adminRouter from "./routes/admin.js";
 
 const root = dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: join(root, ".env") });
@@ -39,6 +40,7 @@ app.get("/", (_req, res) => {
 });
 
 app.use("/api/contact", contactRouter);
+app.use("/api/admin", adminRouter);
 
 async function ensureSchema() {
   await query(`

@@ -10,6 +10,7 @@ import { dirname, join } from "node:path";
 import { existsSync } from "node:fs";
 import { query } from "./db.js";
 import contactRouter from "./routes/contact.js";
+import adminRouter from "./routes/admin.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: join(here, ".env") });
@@ -58,6 +59,7 @@ app.get("/api/health", (_req, res) => {
 });
 
 app.use("/api/contact", contactRouter);
+app.use("/api/admin", adminRouter);
 
 if (existsSync(dist)) {
   app.use(
