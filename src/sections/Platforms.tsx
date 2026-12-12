@@ -59,16 +59,16 @@ export function Platforms() {
       };
     }
 
-    // Vertical scroll drives the strip left on desktop and phone.
-    // Pin height stays content-sized on phone (CSS) so there is no empty band.
     const distance = () =>
-      Math.max(
-        window.innerWidth * (window.matchMedia("(max-width: 820px)").matches ? 0.85 : 0.55),
-        track.scrollWidth - window.innerWidth,
-      );
+      Math.max(window.innerWidth * 0.55, track.scrollWidth - window.innerWidth);
+    const distancePhone = () =>
+      Math.max(window.innerWidth * 0.9, track.scrollWidth - window.innerWidth);
 
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
+    const mm = gsap.matchMedia();
+
+    // Desktop: pin + scrub (full-viewport composition).
+    mm.add("(min-width: 821px)", () => {
+      const tween = gsap.fromTo(
         track,
         { x: 0 },
         {
@@ -90,7 +90,39 @@ export function Platforms() {
           },
         },
       );
-    }, section);
+      return () => {
+        tween.scrollTrigger?.kill();
+        tween.kill();
+        gsap.set(track, { clearProps: "transform" });
+      };
+    });
+
+    // Phone: scrub without pin — keeps the right→left motion, no empty blue band.
+    mm.add("(max-width: 820px)", () => {
+      const tween = gsap.fromTo(
+        track,
+        { x: 0 },
+        {
+          x: () => -distancePhone(),
+          ease: "none",
+          scrollTrigger: {
+            trigger: section,
+            start: "top 80%",
+            end: "bottom top",
+            scrub: 0.55,
+            invalidateOnRefresh: true,
+            fastScrollEnd: true,
+            onUpdate: syncJourneyHide,
+            onRefresh: syncJourneyHide,
+          },
+        },
+      );
+      return () => {
+        tween.scrollTrigger?.kill();
+        tween.kill();
+        gsap.set(track, { clearProps: "transform" });
+      };
+    });
 
     const refresh = () => {
       ScrollTrigger.refresh();
@@ -122,7 +154,7 @@ export function Platforms() {
       imgs.forEach((img) => img.removeEventListener("load", refresh));
       ro?.disconnect();
       setJourneyPinHidden(false);
-      ctx.revert();
+      mm.revert();
     };
   }, [reduced]);
 

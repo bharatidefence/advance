@@ -197,6 +197,8 @@ export function createJourney(
     antialias: !phoneMq.matches,
     alpha: true,
     powerPreference: "high-performance",
+    // Needed so we can copy the aerial feed into the ISR card canvas on phone.
+    preserveDrawingBuffer: true,
   });
   // Cap DPR hard on phone — 3x Retina + AA is the main hitch source.
   const maxDpr = phoneMq.matches ? 1.25 : 2;
@@ -223,6 +225,11 @@ export function createJourney(
   camera.lookAt(0, 0, 0);
   camera.updateMatrixWorld(true);
   const feedCam = new THREE.PerspectiveCamera(36, 1.6, 0.05, 200);
+  // Offscreen target for the ISR day/thermal HUD — independent of card position on screen
+  // (mobile cards sit above the stage canvas, so scissor-copy into the main view fails).
+  let feedRT: THREE.WebGLRenderTarget | null = null;
+  let feedPixels: Uint8Array | null = null;
+  let feedImageData: ImageData | null = null;
 
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -524,10 +531,6 @@ export function createJourney(
   const feedMode = feed?.el.querySelector<HTMLElement>("[data-feed-mode]") ?? null;
   const feedTime = feed?.el.querySelector<HTMLElement>("[data-feed-time]") ?? null;
   const feedExtra = feed?.el.querySelector<HTMLElement>("[data-feed-extra]") ?? null;
-  /** Offscreen aerial feed — drawn into the card canvas (reliable on phone + desktop). */
-  let feedRT: THREE.WebGLRenderTarget | null = null;
-  let feedPixels: Uint8Array | null = null;
-  let feedImage: ImageData | null = null;
 
   /* ---------------- sizing ---------------- */
   let width = 1;
@@ -1024,21 +1027,21 @@ export function createJourney(
         const pad2 = (n: number) => String(n).padStart(2, "0");
         feedTime.textContent = `${pad2(Math.floor(s / 3600) % 100)}:${pad2(Math.floor(s / 60) % 60)}:${pad2(s % 60)}:${pad2(f)}`;
       }
-      // Live aerial feed → card canvas (same visual on desktop and phone).
-      // Phone: every other frame. Skip when the strip has scrolled the card away.
-      if (tankLoaded && feedCanvas && feedCtx) {
+      // Live aerial day/thermal feed — render offscreen, stamp into the card canvas.
+      // Must not depend on scissor-over-main-canvas: on phone the HUD sits above the stage.
+      if (tankLoaded && feedCanvas && feedCtx && (!phone || frameN % 2 === 0)) {
         const vr = feedView.getBoundingClientRect();
         const onScreen =
           vr.width >= 8 &&
           vr.height >= 8 &&
           vr.right > pinRect.left + 4 &&
           vr.left < pinRect.right - 4;
-        const tickFeed = onScreen && (!phone || frameN % 2 === 0);
-        if (tickFeed) {
+        if (onScreen) {
           feed.el.style.visibility = "visible";
-          const dpr = Math.min(window.devicePixelRatio || 1, phone ? 1.25 : 1.5);
+          const dpr = Math.min(renderer.getPixelRatio(), phone ? 1.25 : 1.5);
           const fw = Math.max(2, Math.round(vr.width * dpr));
           const fh = Math.max(2, Math.round(vr.height * dpr));
+
           if (!feedRT || feedRT.width !== fw || feedRT.height !== fh) {
             feedRT?.dispose();
             feedRT = new THREE.WebGLRenderTarget(fw, fh, {
@@ -1049,9 +1052,7 @@ export function createJourney(
               stencilBuffer: false,
             });
             feedPixels = new Uint8Array(fw * fh * 4);
-            feedImage = null;
-            feedCanvas.width = fw;
-            feedCanvas.height = fh;
+            feedImageData = null;
           }
 
           // Level, yaw-only view of the tank from an orbiting aerial camera.
@@ -1072,7 +1073,7 @@ export function createJourney(
           const L = pose.w * visW;
           const focus = tankRoot.position.clone().add(tmp.set(0, L * 0.04, 0));
           const ang = 0.75 + time * 0.12;
-          feedCam.aspect = fw / fh;
+          feedCam.aspect = fw / Math.max(fh, 1);
           feedCam.updateProjectionMatrix();
           feedCam.position.set(
             focus.x + Math.sin(ang) * L * 0.78,
@@ -1088,12 +1089,14 @@ export function createJourney(
             tankMeshes.forEach((t) => (t.mesh.material = thermalMat));
           }
 
+          const prevTone = renderer.toneMappingExposure;
           renderer.setRenderTarget(feedRT);
           renderer.setClearColor(thermal ? 0x07080c : 0xc9d3d9, 1);
           renderer.clear();
           renderer.render(scene, feedCam);
           renderer.setRenderTarget(null);
           renderer.setClearColor(0x000000, 0);
+          renderer.toneMappingExposure = prevTone;
           if (thermal) tankMeshes.forEach((t) => (t.mesh.material = t.material));
           if (drone) drone.group.visible = droneWas;
           if (hostile) hostile.group.visible = hostileWas;
@@ -1102,17 +1105,23 @@ export function createJourney(
 
           if (feedPixels && feedRT) {
             renderer.readRenderTargetPixels(feedRT, 0, 0, fw, fh, feedPixels);
-            if (!feedImage || feedImage.width !== fw || feedImage.height !== fh) {
-              feedImage = feedCtx.createImageData(fw, fh);
+            if (feedCanvas.width !== fw || feedCanvas.height !== fh) {
+              feedCanvas.width = fw;
+              feedCanvas.height = fh;
+              feedImageData = feedCtx.createImageData(fw, fh);
             }
-            // WebGL is bottom-up — flip into ImageData.
-            const dst = feedImage.data;
-            const stride = fw * 4;
+            if (!feedImageData || feedImageData.width !== fw || feedImageData.height !== fh) {
+              feedImageData = feedCtx.createImageData(fw, fh);
+            }
+            // WebGL is bottom-up; canvas 2D is top-down — flip rows while copying.
+            const dst = feedImageData.data;
+            const row = fw * 4;
             for (let y = 0; y < fh; y++) {
-              const src = (fh - 1 - y) * stride;
-              dst.set(feedPixels.subarray(src, src + stride), y * stride);
+              const srcOff = (fh - 1 - y) * row;
+              const dstOff = y * row;
+              dst.set(feedPixels.subarray(srcOff, srcOff + row), dstOff);
             }
-            feedCtx.putImageData(feedImage, 0, 0);
+            feedCtx.putImageData(feedImageData, 0, 0);
           }
         }
       }
@@ -1143,9 +1152,12 @@ export function createJourney(
     ro.disconnect();
     window.removeEventListener("pointermove", onPointer);
     domeFx?.dispose();
-    feedRT?.dispose();
     geometries.forEach((g) => g.dispose());
     disposables.forEach((d) => d.dispose());
+    feedRT?.dispose();
+    feedRT = null;
+    feedPixels = null;
+    feedImageData = null;
     pmrem.dispose();
     renderer.dispose();
     renderer.domElement.remove();
