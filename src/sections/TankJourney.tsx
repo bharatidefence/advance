@@ -10,7 +10,7 @@ import { getLenis } from "../hooks/useLenis";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 import { cn } from "../lib/cn";
 import { CALLOUTS, COLUMN_SIDE, calloutsFor, healthById, type Callout } from "../story/callouts";
-import { CHAPTERS, MODULES_ANCHOR, TOTAL, chapterScrollUnit } from "../story/journey";
+import { CHAPTERS, chapterScrollUnit, timelineFor } from "../story/journey";
 import { createJourney, type JourneyState } from "../story/journeyScene";
 import styles from "./TankJourney.module.css";
 
@@ -23,6 +23,7 @@ type TankJourneyProps = {
 
 const byId = (id: ModuleId) => modules.find((m) => m.id === id) as ModuleDef;
 const chapterModules = CHAPTERS.map(byId);
+const PHONE_MQ = "(max-width: 820px)";
 
 function Card({ c }: { c: Callout }) {
   const live = c.live ? healthById(c.live) : null;
@@ -111,7 +112,11 @@ export function TankJourney({ ready }: TankJourneyProps) {
   const reduced = usePrefersReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
   const [chapter, setChapter] = useState(-1);
+  const [phone, setPhone] = useState(
+    () => typeof window !== "undefined" && window.matchMedia(PHONE_MQ).matches,
+  );
   const stateRef = useRef<JourneyState>({ ready, reduced });
+  const timeline = timelineFor(phone);
 
   useEffect(() => {
     stateRef.current.ready = ready;
@@ -119,6 +124,14 @@ export function TankJourney({ ready }: TankJourneyProps) {
   useEffect(() => {
     stateRef.current.reduced = reduced;
   }, [reduced]);
+
+  useEffect(() => {
+    const mq = window.matchMedia(PHONE_MQ);
+    const sync = () => setPhone(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -129,11 +142,16 @@ export function TankJourney({ ready }: TankJourneyProps) {
     return destroy;
   }, []);
 
+  useEffect(() => {
+    requestAnimationFrame(() => ScrollTrigger.refresh());
+  }, [phone]);
+
   const jumpTo = (c: number) => {
     const section = sectionRef.current;
     if (!section) return;
     const unit = section.querySelector<HTMLElement>("[data-pin]")?.clientHeight ?? window.innerHeight;
-    const top = window.scrollY + section.getBoundingClientRect().top + chapterScrollUnit(c) * unit;
+    const top =
+      window.scrollY + section.getBoundingClientRect().top + chapterScrollUnit(c, phone) * unit;
     const lenis = getLenis();
     if (lenis) lenis.scrollTo(top, { immediate: reduced, force: true });
     else window.scrollTo({ top, behavior: reduced ? "auto" : "smooth" });
@@ -144,13 +162,13 @@ export function TankJourney({ ready }: TankJourneyProps) {
       id="top"
       ref={sectionRef}
       className={styles.journey}
-      style={{ ["--journey-units" as string]: TOTAL + 1 }}
+      style={{ ["--journey-units" as string]: timeline.TOTAL + 1 }}
       aria-label="SENTINEL overview and modules"
     >
       <span
         id="modules"
         className={styles.anchor}
-        style={{ top: `calc(${MODULES_ANCHOR} * var(--pin-h))` }}
+        style={{ top: `calc(${timeline.MODULES_ANCHOR} * var(--pin-h))` }}
         aria-hidden="true"
       />
 

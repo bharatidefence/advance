@@ -21,6 +21,31 @@ export const TOTAL = 9.0;
 /** Where the "#modules" nav anchor sits: the middle of the first chapter. */
 export const MODULES_ANCHOR = 1.35;
 
+/**
+ * Phone timeline — roughly half the desktop distance so a thumb flick
+ * can clear a chapter without endless scrubbing.
+ */
+export const TRANS_PHONE: [number, number][] = [
+  [0, 0.4],
+  [0.95, 1.3],
+  [1.85, 2.2],
+  [2.75, 3.1],
+  [3.65, 4.0],
+];
+export const TOTAL_PHONE = 4.5;
+export const MODULES_ANCHOR_PHONE = 0.7;
+
+export type Timeline = {
+  TRANS: [number, number][];
+  TOTAL: number;
+  MODULES_ANCHOR: number;
+};
+
+export const timelineFor = (narrow: boolean): Timeline =>
+  narrow
+    ? { TRANS: TRANS_PHONE, TOTAL: TOTAL_PHONE, MODULES_ANCHOR: MODULES_ANCHOR_PHONE }
+    : { TRANS, TOTAL, MODULES_ANCHOR };
+
 export const clamp01 = (x: number) => MathUtils.clamp(x, 0, 1);
 export const smooth = (a: number, b: number, x: number) => {
   const t = clamp01((x - a) / (b - a));
@@ -92,11 +117,12 @@ const PROPS: (keyof Pose)[] = ["dome", "drone", "dbw", "hmps", "nsvt"];
 /** Tank pose for a scroll position. */
 export function poseFor(u: number, layout: Layout): Pose {
   const { poses, drift } = layout;
+  const { TRANS: T, TOTAL: tot } = timelineFor(layout.narrow);
   const at = (k: number, h: number): Pose => ({ ...poses[k], yaw: poses[k].yaw + drift[k] * h });
 
-  for (let k = 0; k < TRANS.length; k++) {
-    const [a, b] = TRANS[k];
-    const holdStart = k === 0 ? 0 : TRANS[k - 1][1];
+  for (let k = 0; k < T.length; k++) {
+    const [a, b] = T[k];
+    const holdStart = k === 0 ? 0 : T[k - 1][1];
     if (u < a) return at(k, k === 0 ? 0 : (u - holdStart) / (a - holdStart));
     if (u < b) {
       const t = (u - a) / (b - a);
@@ -115,31 +141,36 @@ export function poseFor(u: number, layout: Layout): Pose {
       return out;
     }
   }
-  const last = TRANS[TRANS.length - 1][1];
-  return at(poses.length - 1, clamp01((u - last) / (TOTAL - last)));
+  const last = T[T.length - 1][1];
+  return at(poses.length - 1, clamp01((u - last) / (tot - last)));
 }
 
 /** Visibility 0 … 1 of the copy block for chapter c (0-based). */
-export function chapterVis(c: number, u: number): number {
-  const [a, b] = TRANS[c];
+export function chapterVis(c: number, u: number, narrow = false): number {
+  const { TRANS: T } = timelineFor(narrow);
+  const [a, b] = T[c];
   const fadeIn = smooth(a + (b - a) * 0.5, b, u);
-  const next = TRANS[c + 1];
+  const next = T[c + 1];
   const fadeOut = next ? smooth(next[0], next[0] + (next[1] - next[0]) * 0.5, u) : 0;
   return fadeIn * (1 - fadeOut);
 }
 
 /** Chapter shown in the progress rail: -1 while on the hero. */
-export function chapterAt(u: number): number {
-  if (u < 0.6) return -1;
-  for (let c = 0; c < TRANS.length - 1; c++) {
-    const mid = (TRANS[c + 1][0] + TRANS[c + 1][1]) / 2;
+export function chapterAt(u: number, narrow = false): number {
+  const { TRANS: T } = timelineFor(narrow);
+  if (u < (narrow ? 0.28 : 0.6)) return -1;
+  for (let c = 0; c < T.length - 1; c++) {
+    const mid = (T[c + 1][0] + T[c + 1][1]) / 2;
     if (u < mid) return c;
   }
-  return TRANS.length - 1;
+  return T.length - 1;
 }
 
 /** Scroll unit to jump to for a chapter (just after its move completes). */
-export const chapterScrollUnit = (c: number) => TRANS[c][1] + 0.2;
+export const chapterScrollUnit = (c: number, narrow = false) => {
+  const { TRANS: T } = timelineFor(narrow);
+  return T[c][1] + (narrow ? 0.12 : 0.2);
+};
 
 /* ------------------------------------------------------------------ */
 /* Points on the tank, in the GLB's own coordinates                     */
@@ -152,8 +183,9 @@ export const chapterScrollUnit = (c: number) => TRANS[c][1] + 0.2;
 export const ISR_PAD: [number, number, number] = [-72, 30, 6]; // rear deck launch pad
 
 /** Progress 0 … 1 through chapter c's hold (the stretch where the tank stays put). */
-export function chapterHold(c: number, u: number): number {
-  const a = TRANS[c][1];
-  const b = TRANS[c + 1] ? TRANS[c + 1][0] : TOTAL;
+export function chapterHold(c: number, u: number, narrow = false): number {
+  const { TRANS: T, TOTAL: tot } = timelineFor(narrow);
+  const a = T[c][1];
+  const b = T[c + 1] ? T[c + 1][0] : tot;
   return clamp01((u - a) / (b - a));
 }

@@ -19,7 +19,6 @@ import {
 import {
   CHAPTERS,
   ISR_PAD,
-  TOTAL,
   chapterAt,
   chapterHold,
   chapterVis,
@@ -29,6 +28,7 @@ import {
   layoutFor,
   poseFor,
   smooth,
+  timelineFor,
   type Layout,
 } from "./journey";
 
@@ -42,6 +42,8 @@ const CAMERA_DISTANCE = 10;
 const INTRO_MS = 2200;
 /** Scroll follow rate — higher tracks the page more tightly. */
 const SCROLL_DAMP = 10;
+/** Phone: softer follow so discrete touch samples don't jitter the tank. */
+const SCROLL_DAMP_PHONE = 5.5;
 
 type Fade = { material: THREE.Material; opacity: number };
 
@@ -190,8 +192,14 @@ export function createJourney(
   /** Highest count-up progress seen per chapter — never rewind to 0 on fade-out. */
   const statProg = CHAPTERS.map(() => 0);
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
-  const maxDpr = window.matchMedia("(max-width: 720px)").matches ? 1.5 : 2;
+  const phoneMq = window.matchMedia("(max-width: 820px)");
+  const renderer = new THREE.WebGLRenderer({
+    antialias: !phoneMq.matches,
+    alpha: true,
+    powerPreference: "high-performance",
+  });
+  // Cap DPR hard on phone — 3x Retina + AA is the main hitch source.
+  const maxDpr = phoneMq.matches ? 1.25 : 2;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, maxDpr));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -633,46 +641,55 @@ export function createJourney(
   let visible = true;
   let last = performance.now();
   let raf = 0;
+  let frameN = 0;
+  let lastPinActive: boolean | null = null;
+  const promiseEl = document.getElementById("promise");
+  const colEls = Array.from(section.querySelectorAll<HTMLElement>("[data-col]"));
 
   const tick = (now: number) => {
     raf = requestAnimationFrame(tick);
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
+    frameN++;
 
     // Sticky pin dies once Promise reaches the top — clean handoff into Modular / Platforms.
     const rect = section.getBoundingClientRect();
     const pinH = pin.clientHeight || 1;
-    const promiseTop =
-      document.getElementById("promise")?.getBoundingClientRect().top ?? Infinity;
+    const promiseTop = promiseEl?.getBoundingClientRect().top ?? Infinity;
     const nextInView = promiseTop <= 0;
     const pinActive =
       !nextInView && rect.top < window.innerHeight && rect.bottom > pinH * 0.05;
 
-    if (pinActive) {
-      pin.removeAttribute("data-inactive");
-      pin.style.display = "";
-      pin.style.visibility = "";
-      pin.style.opacity = "";
-      pin.style.background = "";
-      pin.style.pointerEvents = "";
-    } else {
-      pin.setAttribute("data-inactive", "");
-      pin.style.display = "none";
-      pin.style.visibility = "hidden";
-      pin.style.opacity = "0";
-      pin.style.background = "";
-      pin.style.pointerEvents = "none";
+    if (pinActive !== lastPinActive) {
+      lastPinActive = pinActive;
+      if (pinActive) {
+        pin.removeAttribute("data-inactive");
+        pin.style.display = "";
+        pin.style.visibility = "";
+        pin.style.opacity = "";
+        pin.style.background = "";
+        pin.style.pointerEvents = "";
+      } else {
+        pin.setAttribute("data-inactive", "");
+        pin.style.display = "none";
+        pin.style.visibility = "hidden";
+        pin.style.opacity = "0";
+        pin.style.background = "";
+        pin.style.pointerEvents = "none";
+      }
     }
     visible = pinActive;
     if (!visible) return;
 
     const time = state.reduced ? 0 : now / 1000;
     const narrow = layout.narrow;
+    const { TOTAL: tot } = timelineFor(narrow);
+    const damp = narrow ? SCROLL_DAMP_PHONE : SCROLL_DAMP;
 
     // Scroll progress, eased so the tank glides instead of snapping to each wheel notch.
     const unit = pinH;
-    const target = THREE.MathUtils.clamp(-rect.top / unit, 0, TOTAL);
-    u = u < 0 || state.reduced ? target : THREE.MathUtils.damp(u, target, SCROLL_DAMP, dt);
+    const target = THREE.MathUtils.clamp(-rect.top / unit, 0, tot);
+    u = u < 0 || state.reduced ? target : THREE.MathUtils.damp(u, target, damp, dt);
 
     // Intro: the tank rolls in once the splash is gone (skipped if the page loads mid-scroll).
     if (tankLoaded && state.ready && introStart === null) {
@@ -683,9 +700,10 @@ export function createJourney(
 
     const heroVis = 1 - smooth(0.1, 0.9, u);
     // NSVT/ISR need the drone GLB — start fetching before those chapters, not on first paint.
-    if (u > 4.8) ensureDrones();
+    // NSVT/ISR — fire earlier on the short phone timeline.
+    if (u > (narrow ? 2.4 : 4.8)) ensureDrones();
     const pose = poseFor(u, layout);
-    const holds = CHAPTERS.map((_, c) => chapterHold(c, u));
+    const holds = CHAPTERS.map((_, c) => chapterHold(c, u, narrow));
 
     // Tank.
     const enter = 1 - intro;
@@ -725,7 +743,7 @@ export function createJourney(
     CHAPTERS.forEach((_, c) => {
       const el = chapterEls[c];
       if (!el) return;
-      const vis = chapterVis(c, u);
+      const vis = chapterVis(c, u, narrow);
       el.style.opacity = String(vis);
       el.style.visibility = vis < 0.01 ? "hidden" : "visible";
       el.style.transform = `translate3d(0, ${(1 - vis) * 28}px, 0)`;
@@ -745,7 +763,7 @@ export function createJourney(
         });
       }
     });
-    const chapter = chapterAt(u);
+    const chapter = chapterAt(u, narrow);
     if (chapter !== lastChapter) {
       lastChapter = chapter;
       onChapter(chapter);
@@ -846,13 +864,15 @@ export function createJourney(
     const pinRect = pin.getBoundingClientRect();
     const chapterAlpha = new Array(CHAPTERS.length).fill(0);
     // Prefer CSS viewport for phone layout — pin width can lag behind during resize.
-    const phone = narrow || window.matchMedia("(max-width: 820px)").matches;
+    const phone = narrow || phoneMq.matches;
+    // Leaders force layout (getBoundingClientRect) — half-rate on phone keeps scroll smooth.
+    const updateLeaders = !phone || frameN % 2 === 0;
 
     cards.forEach((rt) => {
       const { def } = rt;
       const h = holds[def.chapter];
       // Same gate as chapter copy — when "(04) NSVT…" is on screen, cards are too.
-      const vis = chapterVis(def.chapter, u);
+      const vis = chapterVis(def.chapter, u, phone);
       const draw = smooth(def.at, def.at + 0.18, vis);
       const a = smooth(def.at, def.at + 0.2, vis);
       rt.alpha = a;
@@ -903,7 +923,7 @@ export function createJourney(
     });
 
     // Park / show the active strip, then attach leaders from settled card boxes.
-    section.querySelectorAll<HTMLElement>("[data-col]").forEach((col) => {
+    colEls.forEach((col) => {
       const idx = Number(col.dataset.col);
       const on = Number.isFinite(idx) && chapterAlpha[idx] > 0.02;
       const next = on ? "true" : "false";
@@ -911,62 +931,65 @@ export function createJourney(
         col.dataset.active = next;
         if (on && phone) col.scrollLeft = 0;
       }
-      if (phone && on) {
+      if (phone && on && updateLeaders) {
         const ch = chapterEls[idx];
         if (ch) {
-          const top = Math.round(ch.getBoundingClientRect().bottom - pinRect.top + 14);
-          col.style.top = `${Math.max(88, top)}px`;
+          const top = `${Math.max(88, Math.round(ch.getBoundingClientRect().bottom - pinRect.top + 14))}px`;
+          if (col.style.top !== top) col.style.top = top;
         }
       } else if (!phone && col.style.top) {
         col.style.top = "";
       }
     });
 
-    cards.forEach((rt) => {
-      const draw = rt.draw;
-      if (!rt.lead || !rt.halo || !rt.line || !rt.ring || !rt.dot || rt.alpha < 0.005) {
-        if (rt.lead) rt.lead.setAttribute("opacity", "0");
-        return;
-      }
-      if (!anchorWorld(rt.def, tmp)) {
-        rt.lead.setAttribute("opacity", "0");
-        return;
-      }
-      project(tmp, px);
-      const er = rt.el.getBoundingClientRect();
-      // Skip leaders for cards scrolled horizontally off-screen on phone.
-      if (phone && (er.right < pinRect.left + 8 || er.left > pinRect.right - 8)) {
-        rt.lead.setAttribute("opacity", "0");
-        return;
-      }
-      let pts: string;
-      if (phone) {
-        const ex = er.left - pinRect.left + er.width * 0.5;
-        const ey = er.bottom - pinRect.top;
-        const midY = ey + Math.min(40, Math.max(16, (px.y - ey) * 0.32));
-        pts = `${ex.toFixed(1)},${ey.toFixed(1)} ${ex.toFixed(1)},${midY.toFixed(1)} ${px.x.toFixed(1)},${px.y.toFixed(1)}`;
-      } else {
-        const ex = (rt.side === "right" ? er.left : er.right) - pinRect.left;
-        const ey = er.top - pinRect.top + Math.min(er.height * 0.5, 40);
-        const bend = ex + (rt.side === "right" ? -34 : 34);
-        pts = `${px.x.toFixed(1)},${px.y.toFixed(1)} ${bend.toFixed(1)},${ey.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}`;
-      }
-      rt.halo.setAttribute("points", pts);
-      rt.line.setAttribute("points", pts);
-      const off = String(1 - draw);
-      rt.halo.style.strokeDashoffset = off;
-      rt.line.style.strokeDashoffset = off;
-      rt.ring.setAttribute("cx", px.x.toFixed(1));
-      rt.ring.setAttribute("cy", px.y.toFixed(1));
-      rt.dot.setAttribute("cx", px.x.toFixed(1));
-      rt.dot.setAttribute("cy", px.y.toFixed(1));
-      rt.lead.setAttribute("opacity", String(Math.min(1, draw * 1.6)));
-    });
+    if (updateLeaders) {
+      cards.forEach((rt) => {
+        const draw = rt.draw;
+        if (!rt.lead || !rt.halo || !rt.line || !rt.ring || !rt.dot || rt.alpha < 0.005) {
+          if (rt.lead) rt.lead.setAttribute("opacity", "0");
+          return;
+        }
+        if (!anchorWorld(rt.def, tmp)) {
+          rt.lead.setAttribute("opacity", "0");
+          return;
+        }
+        project(tmp, px);
+        const er = rt.el.getBoundingClientRect();
+        // Skip leaders for cards scrolled horizontally off-screen on phone.
+        if (phone && (er.right < pinRect.left + 8 || er.left > pinRect.right - 8)) {
+          rt.lead.setAttribute("opacity", "0");
+          return;
+        }
+        let pts: string;
+        if (phone) {
+          const ex = er.left - pinRect.left + er.width * 0.5;
+          const ey = er.bottom - pinRect.top;
+          const midY = ey + Math.min(40, Math.max(16, (px.y - ey) * 0.32));
+          pts = `${ex.toFixed(1)},${ey.toFixed(1)} ${ex.toFixed(1)},${midY.toFixed(1)} ${px.x.toFixed(1)},${px.y.toFixed(1)}`;
+        } else {
+          const ex = (rt.side === "right" ? er.left : er.right) - pinRect.left;
+          const ey = er.top - pinRect.top + Math.min(er.height * 0.5, 40);
+          const bend = ex + (rt.side === "right" ? -34 : 34);
+          pts = `${px.x.toFixed(1)},${px.y.toFixed(1)} ${bend.toFixed(1)},${ey.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}`;
+        }
+        rt.halo.setAttribute("points", pts);
+        rt.line.setAttribute("points", pts);
+        const off = String(1 - draw);
+        rt.halo.style.strokeDashoffset = off;
+        rt.line.style.strokeDashoffset = off;
+        rt.ring.setAttribute("cx", px.x.toFixed(1));
+        rt.ring.setAttribute("cy", px.y.toFixed(1));
+        rt.dot.setAttribute("cx", px.x.toFixed(1));
+        rt.dot.setAttribute("cy", px.y.toFixed(1));
+        rt.lead.setAttribute("opacity", String(Math.min(1, draw * 1.6)));
+      });
+    }
 
     if (now - sparkClock > 90) sparkClock = now;
 
     renderer.render(scene, camera);
-    labelRenderer.render(scene, camera);
+    // Reticle CSS2D is desktop-only (nsAlpha is 0 on phone) — skip the extra pass.
+    if (!narrow && reticleA > 0.01) labelRenderer.render(scene, camera);
 
     /* ---- ISR drone camera feed: a second view of the same scene, drawn into the feed card ---- */
     if (feed && feedView && !narrow && tankLoaded && feed.alpha > 0.02) {
