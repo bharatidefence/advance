@@ -519,9 +519,15 @@ export function createJourney(
   });
   const feed = cards.find((c) => c.def.kind === "feed") ?? null;
   const feedView = feed?.el.querySelector<HTMLElement>("[data-feed-view]") ?? null;
+  const feedCanvas = feed?.el.querySelector<HTMLCanvasElement>("[data-feed-canvas]") ?? null;
+  const feedCtx = feedCanvas?.getContext("2d", { alpha: false }) ?? null;
   const feedMode = feed?.el.querySelector<HTMLElement>("[data-feed-mode]") ?? null;
   const feedTime = feed?.el.querySelector<HTMLElement>("[data-feed-time]") ?? null;
   const feedExtra = feed?.el.querySelector<HTMLElement>("[data-feed-extra]") ?? null;
+  /** Offscreen aerial feed — drawn into the card canvas (reliable on phone + desktop). */
+  let feedRT: THREE.WebGLRenderTarget | null = null;
+  let feedPixels: Uint8Array | null = null;
+  let feedImage: ImageData | null = null;
 
   /* ---------------- sizing ---------------- */
   let width = 1;
@@ -1005,51 +1011,10 @@ export function createJourney(
     // Reticle CSS2D is desktop-only (nsAlpha is 0 on phone) — skip the extra pass.
     if (!narrow && reticleA > 0.01) labelRenderer.render(scene, camera);
 
-    /* ---- ISR drone camera feed: a second view of the same scene, drawn into the feed card ---- */
-    if (feed && feedView && !narrow && tankLoaded && feed.alpha > 0.02) {
+    /* ---- ISR drone camera feed ---- */
+    if (feed && feedView && feed.alpha > 0.02) {
       const hI = holds[4];
       const thermal = hI > 0.5;
-      const vr = feedView.getBoundingClientRect();
-      const vx = vr.left - pinRect.left;
-      const vy = height - (vr.bottom - pinRect.top);
-      feed.el.style.visibility = "visible";
-
-      // Level, yaw-only view of the tank from an orbiting aerial camera.
-      euler.set(0, yaw, 0, "XYZ");
-      tankRoot.quaternion.setFromEuler(euler);
-      tankRoot.updateMatrixWorld(true);
-      groundGroup.quaternion.identity();
-      groundMat.uniforms.uOpacity.value = thermal ? 0 : 0.5;
-      if (drone) drone.group.visible = false;
-      if (hostile) hostile.group.visible = false;
-      droneLink.visible = false;
-      if (shadowMesh) shadowMesh.visible = !thermal;
-
-      const L = pose.w * visW;
-      const focus = tankRoot.position.clone().add(tmp.set(0, L * 0.04, 0));
-      const ang = 0.75 + time * 0.12;
-      feedCam.aspect = vr.width / Math.max(vr.height, 1);
-      feedCam.updateProjectionMatrix();
-      feedCam.position.set(focus.x + Math.sin(ang) * L * 0.78, focus.y + L * 0.5, focus.z + Math.cos(ang) * L * 0.78);
-      feedCam.lookAt(focus);
-
-      if (thermal) {
-        thermalMat.uniforms.uHot.value.copy(tankRoot.localToWorld(engineLocal.clone()));
-        thermalMat.uniforms.uHot2.value.copy(tankRoot.localToWorld(exhaustLocal.clone()));
-        thermalMat.uniforms.uR.value = L * 0.12;
-        tankMeshes.forEach((t) => (t.mesh.material = thermalMat));
-      }
-      renderer.setScissorTest(true);
-      renderer.setViewport(vx, vy, vr.width, vr.height);
-      renderer.setScissor(vx, vy, vr.width, vr.height);
-      renderer.setClearColor(thermal ? 0x07080c : 0xc9d3d9, 1);
-      renderer.render(scene, feedCam);
-      renderer.setScissorTest(false);
-      renderer.setViewport(0, 0, width, height);
-      renderer.setClearColor(0x000000, 0);
-      if (thermal) tankMeshes.forEach((t) => (t.mesh.material = t.material));
-      if (shadowMesh) shadowMesh.visible = true;
-
       const mode = thermal ? "THERMAL · IR 640×480" : "DAY · EO 1080p";
       if (feedMode && feedMode.textContent !== mode) feedMode.textContent = mode;
       if (feedExtra) feedExtra.textContent = `BAT ${Math.round(82 - hI * 4)}%`;
@@ -1058,6 +1023,98 @@ export function createJourney(
         const f = Math.floor((time % 1) * 25);
         const pad2 = (n: number) => String(n).padStart(2, "0");
         feedTime.textContent = `${pad2(Math.floor(s / 3600) % 100)}:${pad2(Math.floor(s / 60) % 60)}:${pad2(s % 60)}:${pad2(f)}`;
+      }
+      // Live aerial feed → card canvas (same visual on desktop and phone).
+      // Phone: every other frame. Skip when the strip has scrolled the card away.
+      if (tankLoaded && feedCanvas && feedCtx) {
+        const vr = feedView.getBoundingClientRect();
+        const onScreen =
+          vr.width >= 8 &&
+          vr.height >= 8 &&
+          vr.right > pinRect.left + 4 &&
+          vr.left < pinRect.right - 4;
+        const tickFeed = onScreen && (!phone || frameN % 2 === 0);
+        if (tickFeed) {
+          feed.el.style.visibility = "visible";
+          const dpr = Math.min(window.devicePixelRatio || 1, phone ? 1.25 : 1.5);
+          const fw = Math.max(2, Math.round(vr.width * dpr));
+          const fh = Math.max(2, Math.round(vr.height * dpr));
+          if (!feedRT || feedRT.width !== fw || feedRT.height !== fh) {
+            feedRT?.dispose();
+            feedRT = new THREE.WebGLRenderTarget(fw, fh, {
+              type: THREE.UnsignedByteType,
+              format: THREE.RGBAFormat,
+              colorSpace: THREE.SRGBColorSpace,
+              depthBuffer: true,
+              stencilBuffer: false,
+            });
+            feedPixels = new Uint8Array(fw * fh * 4);
+            feedImage = null;
+            feedCanvas.width = fw;
+            feedCanvas.height = fh;
+          }
+
+          // Level, yaw-only view of the tank from an orbiting aerial camera.
+          euler.set(0, yaw, 0, "XYZ");
+          tankRoot.quaternion.setFromEuler(euler);
+          tankRoot.updateMatrixWorld(true);
+          groundGroup.quaternion.identity();
+          groundMat.uniforms.uOpacity.value = thermal ? 0 : 0.5;
+          const droneWas = drone?.group.visible ?? false;
+          const hostileWas = hostile?.group.visible ?? false;
+          const linkWas = droneLink.visible;
+          const shadowWas = shadowMesh?.visible ?? false;
+          if (drone) drone.group.visible = false;
+          if (hostile) hostile.group.visible = false;
+          droneLink.visible = false;
+          if (shadowMesh) shadowMesh.visible = !thermal;
+
+          const L = pose.w * visW;
+          const focus = tankRoot.position.clone().add(tmp.set(0, L * 0.04, 0));
+          const ang = 0.75 + time * 0.12;
+          feedCam.aspect = fw / fh;
+          feedCam.updateProjectionMatrix();
+          feedCam.position.set(
+            focus.x + Math.sin(ang) * L * 0.78,
+            focus.y + L * 0.5,
+            focus.z + Math.cos(ang) * L * 0.78,
+          );
+          feedCam.lookAt(focus);
+
+          if (thermal) {
+            thermalMat.uniforms.uHot.value.copy(tankRoot.localToWorld(engineLocal.clone()));
+            thermalMat.uniforms.uHot2.value.copy(tankRoot.localToWorld(exhaustLocal.clone()));
+            thermalMat.uniforms.uR.value = L * 0.12;
+            tankMeshes.forEach((t) => (t.mesh.material = thermalMat));
+          }
+
+          renderer.setRenderTarget(feedRT);
+          renderer.setClearColor(thermal ? 0x07080c : 0xc9d3d9, 1);
+          renderer.clear();
+          renderer.render(scene, feedCam);
+          renderer.setRenderTarget(null);
+          renderer.setClearColor(0x000000, 0);
+          if (thermal) tankMeshes.forEach((t) => (t.mesh.material = t.material));
+          if (drone) drone.group.visible = droneWas;
+          if (hostile) hostile.group.visible = hostileWas;
+          droneLink.visible = linkWas;
+          if (shadowMesh) shadowMesh.visible = shadowWas;
+
+          if (feedPixels && feedRT) {
+            renderer.readRenderTargetPixels(feedRT, 0, 0, fw, fh, feedPixels);
+            if (!feedImage || feedImage.width !== fw || feedImage.height !== fh) {
+              feedImage = feedCtx.createImageData(fw, fh);
+            }
+            // WebGL is bottom-up — flip into ImageData.
+            const dst = feedImage.data;
+            const stride = fw * 4;
+            for (let y = 0; y < fh; y++) {
+              const src = (fh - 1 - y) * stride;
+              dst.set(feedPixels.subarray(src, src + stride), y * stride);
+            }
+            feedCtx.putImageData(feedImage, 0, 0);
+          }
+        }
       }
     }
   };
@@ -1086,6 +1143,7 @@ export function createJourney(
     ro.disconnect();
     window.removeEventListener("pointermove", onPointer);
     domeFx?.dispose();
+    feedRT?.dispose();
     geometries.forEach((g) => g.dispose());
     disposables.forEach((d) => d.dispose());
     pmrem.dispose();

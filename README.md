@@ -136,11 +136,18 @@ Raw CAD / docs / recordings stay local (see `.gitignore`).
 
 ```bash
 npm run build
+npm start   # production: Express serves dist/ + /api/contact
 ```
 
-Output: `dist/`. Serve as a static site (Apache/Nginx/Hostinger). `public/.htaccess` is included for SPA fallback on Apache.
+### Hostinger (bharatiadvance.com)
 
-For contact in production, point `VITE_CONTACT_ENDPOINT` at your hosted API and set production DB env on the server — do not commit real secrets.
+- Site type: Node.js — Vite build + `server/hostinger.js` entry
+- Auto-deploy from GitHub `bharatidefence/advance` (`main`)
+- MySQL: set `DB_*` and `CORS_ORIGINS` in Node.js environment variables (hPanel / API). **Never commit passwords.**
+- App connects to MySQL on `127.0.0.1:3306` from the same host
+- Contact form posts to `/api/contact` (same origin)
+
+SEO assets shipped in `public/`: `robots.txt`, `sitemap.xml`, `llms.txt`, `site.webmanifest`.
 
 ---
 

@@ -13,14 +13,22 @@ const PORT = Number(process.env.PORT || 8787);
 const app = express();
 
 app.set("trust proxy", 1);
+const allowedOrigins = String(process.env.CORS_ORIGINS || "")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
+
+const localOrigins = [
+  "http://127.0.0.1:5173",
+  "http://localhost:5173",
+  "http://127.0.0.1:4173",
+  "http://localhost:4173",
+];
+
+app.disable("x-powered-by");
 app.use(
   cors({
-    origin: [
-      "http://127.0.0.1:5173",
-      "http://localhost:5173",
-      "http://127.0.0.1:4173",
-      "http://localhost:4173",
-    ],
+    origin: [...localOrigins, ...allowedOrigins],
     methods: ["GET", "POST", "OPTIONS"],
   }),
 );

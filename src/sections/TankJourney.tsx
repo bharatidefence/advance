@@ -88,6 +88,7 @@ function Feed({ c }: { c: Callout }) {
         <span data-feed-mode>DAY</span>
       </div>
       <div data-feed-view className={styles.feedView}>
+        <canvas data-feed-canvas className={styles.feedCanvas} aria-hidden="true" />
         <span className={styles.feedCross} aria-hidden="true" />
         <span data-feed-time className={styles.feedTime}>
           00:00:00

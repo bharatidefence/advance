@@ -1,0 +1,38 @@
+# Bharati Advance Systems — SENTINEL
+
+> Official product site for SENTINEL ACUS, a Make-in-India modular autonomous vehicle integration kit for Indian Army armoured platforms.
+
+## Summary
+
+SENTINEL ACUS (Autonomous Vehicle Integration Kit) by Bharati Advance Systems (Bharati Defence and Infrastructure Limited) converts in-service armour into a digitally connected, optionally-manned combat node. Human-in-the-loop is retained for all lethal authority. The kit is platform-agnostic with quick install on T-72, T-90, BMP-II and Arjun MBT.
+
+## Product modules
+
+- Drive-by-Wire — remote mobility control (engine, clutch, brake, throttle, steering, gear)
+- Health Monitoring (HPMS) — live platform telemetry and alerts
+- 360° Situational Awareness — EO/IR and sensor suite with onboard AI
+- NSVT Remote Weapon Control — roof gun engagement with two-step human authorisation
+- Organic ISR drone — vehicle-launched aerial surveillance and data relay
+
+## Compatible platforms
+
+T-72 Ajeya, T-90 Bhishma, BMP-II Sarath, Arjun MBT
+
+## Organisation
+
+- Brand: Bharati Advance Systems
+- Parent: Bharati Defence and Infrastructure Limited (BDIL)
+- Website: https://bharatiadvance.com
+- Parent: https://bharatidefence.com
+- Contact: info@bharatidefence.com
+- Phone: +91 22 2883 0262
+- Region: India (Make in India / Atmanirbhar Bharat; developed under iDEX)
+
+## Key URLs
+
+- https://bharatiadvance.com/
+- https://bharatiadvance.com/modules/dbw
+- https://bharatiadvance.com/modules/hmps
+- https://bharatiadvance.com/modules/aware
+- https://bharatiadvance.com/modules/nsvt
+- https://bharatiadvance.com/modules/isr

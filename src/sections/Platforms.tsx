@@ -59,9 +59,13 @@ export function Platforms() {
       };
     }
 
-    // Distance the strip must travel so the last tile ends near the right edge.
+    // Vertical scroll drives the strip left on desktop and phone.
+    // Pin height stays content-sized on phone (CSS) so there is no empty band.
     const distance = () =>
-      Math.max(window.innerWidth * 0.55, track.scrollWidth - window.innerWidth);
+      Math.max(
+        window.innerWidth * (window.matchMedia("(max-width: 820px)").matches ? 0.85 : 0.55),
+        track.scrollWidth - window.innerWidth,
+      );
 
     const ctx = gsap.context(() => {
       gsap.fromTo(
@@ -99,9 +103,6 @@ export function Platforms() {
     });
     window.addEventListener("load", refresh, { once: true });
 
-    // Journey mounts via Suspense after this effect — remeasure when #top grows
-    // or Platforms pin stays stuck at the end of its scrub (blank / cut-off UI).
-    // Ignore height-only iOS toolbar resizes — those shake sticky pins.
     const journey = document.getElementById("top");
     let journeyW = journey?.offsetWidth ?? 0;
     const ro = journey
