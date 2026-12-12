@@ -128,7 +128,7 @@ router.post("/login", (req, res) => {
   }
 
   const key = String(req.ip || req.socket?.remoteAddress || "unknown");
-  if (limited(`admin-login:${key}`, 8, 15 * 60 * 1000)) {
+  if (limited(`admin-login:${key}`, 30, 15 * 60 * 1000)) {
     res.status(429).json({ error: "Too many attempts. Try again in a few minutes." });
     return;
   }
@@ -203,9 +203,9 @@ router.get("/messages", requireAuth, async (req, res) => {
 
     const counts = await query(
       `SELECT
-         SUM(is_spam = 0) AS inbox,
-         SUM(is_spam = 0 AND is_read = 0) AS unread,
-         SUM(is_spam = 1) AS spam,
+         COALESCE(SUM(is_spam = 0), 0) AS inbox,
+         COALESCE(SUM(is_spam = 0 AND is_read = 0), 0) AS unread,
+         COALESCE(SUM(is_spam = 1), 0) AS spam,
          COUNT(*) AS total
        FROM contact_messages`,
     );

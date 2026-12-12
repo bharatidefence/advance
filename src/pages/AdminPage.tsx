@@ -71,8 +71,12 @@ export function AdminPage() {
   const suggestBox = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    document.title = section === "spam" ? "Spam — Admin" : "Inbox — Admin";
-  }, [section]);
+    document.title = token
+      ? section === "spam"
+        ? "Spam — Admin"
+        : "Inbox — Admin"
+      : "Admin — Sign in";
+  }, [section, token]);
 
   useEffect(() => {
     const t = window.setTimeout(() => setDebouncedQ(search.trim()), 280);
@@ -176,8 +180,17 @@ export function AdminPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ password }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Login failed");
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(
+          data.error ||
+            (res.status === 429
+              ? "Too many attempts. Wait a minute and try again."
+              : res.status === 401
+                ? "Wrong password."
+                : `Sign in failed (${res.status})`),
+        );
+      }
       localStorage.setItem(TOKEN_KEY, data.token);
       setToken(data.token);
       setPassword("");
