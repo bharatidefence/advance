@@ -533,32 +533,65 @@
   .chapter,
   .chapterRight {
     inset-block: auto;
-    top: calc(7.5rem + env(safe-area-inset-top));
+    top: calc(6.75rem + env(safe-area-inset-top));
     left: var(--gutter);
     right: var(--gutter);
     width: auto;
+    max-height: none;
     align-items: flex-start;
     justify-content: flex-start;
     text-align: left;
+    overflow: visible;
   }
 
   .title {
-    margin-bottom: 0.5rem;
-    font-size: clamp(1.9rem, 9vw, 2.8rem);
+    margin-bottom: 0.45rem;
+    font-size: clamp(1.75rem, 8.5vw, 2.55rem);
   }
 
   .lead {
-    margin-bottom: 0.35rem;
-    font-size: 1.05rem;
+    margin-bottom: 0.3rem;
+    font-size: 1rem;
   }
 
   .body {
-    font-size: 0.92rem;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    font-size: 0.88rem;
     max-width: none;
+    line-height: 1.35;
   }
 
-  .stats,
-  .col,
+  /* Compact key points under the chapter copy */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem 0.85rem;
+    width: 100%;
+    margin-top: 0.7rem;
+    padding-top: 0.65rem;
+  }
+
+  .stats > div {
+    width: auto;
+    min-width: 0;
+  }
+
+  .stats dt {
+    font-size: 0.74rem;
+    white-space: nowrap;
+  }
+
+  .stats dd {
+    font-size: 0.6rem;
+  }
+
+  .chapterRight .stats {
+    text-align: left;
+  }
+
   .leaders,
   .reticle {
     display: none;
@@ -614,15 +647,26 @@
 
   .chapter,
   .chapterRight {
-    top: calc(7.5rem + env(safe-area-inset-top));
+    top: calc(6.5rem + env(safe-area-inset-top));
   }
 
   .title {
     font-size: clamp(1.55rem, 8.5vw, 2.1rem);
   }
 
+  .explore {
+    display: none;
+  }
+
   .cue {
     bottom: calc(3.6rem + env(safe-area-inset-bottom));
+  }
+
+  .col,
+  .colLeft,
+  .colRight,
+  .colWide {
+    bottom: calc(4.75rem + env(safe-area-inset-bottom));
   }
 }
 
@@ -1080,4 +1124,99 @@
   background: #f7fafb;
   opacity: calc(1 - var(--fa, 0));
   pointer-events: none;
+}
+
+/*
+ * Phone / tablet callouts — MUST follow base .col rules so cascade wins.
+ * Horizontal snap strip above the chapter rail; no leader lines.
+ */
+@media (max-width: 820px) {
+  .col,
+  .colLeft,
+  .colRight,
+  .colWide {
+    --card-w: min(14.25rem, 78vw);
+    z-index: 4;
+    top: auto;
+    bottom: calc(5.1rem + env(safe-area-inset-bottom));
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    padding: 0 0 0 max(var(--gutter), 1rem);
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0.55rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: max(var(--gutter), 1rem);
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      #000 0.6rem,
+      #000 calc(100% - 1.75rem),
+      transparent 100%
+    );
+  }
+
+  .col::-webkit-scrollbar {
+    display: none;
+  }
+
+  .col[data-active="false"] {
+    visibility: hidden !important;
+    pointer-events: none;
+  }
+
+  .col[data-active="true"] {
+    pointer-events: auto;
+  }
+
+  .card,
+  .cardSteps,
+  .feed {
+    flex: 0 0 var(--card-w);
+    width: var(--card-w);
+    max-width: var(--card-w);
+    scroll-snap-align: start;
+    background: rgba(255, 255, 255, 0.96);
+  }
+
+  .col > :last-child {
+    margin-right: max(var(--gutter), 1rem);
+  }
+
+  .cardSteps {
+    flex-basis: min(16.5rem, 86vw);
+    width: min(16.5rem, 86vw);
+    max-width: min(16.5rem, 86vw);
+  }
+
+  .steps {
+    gap: 0.28rem;
+    margin-top: 0.35rem;
+  }
+
+  .steps li small {
+    display: none;
+  }
+
+  .feed {
+    flex-basis: min(15.5rem, 84vw);
+    width: min(15.5rem, 84vw);
+    max-width: min(15.5rem, 84vw);
+  }
+
+  .feedView {
+    height: 5.5rem;
+    background:
+      linear-gradient(160deg, rgba(8, 16, 20, 0.2), rgba(8, 16, 20, 0.55)),
+      url("/images/modules/isr-drone.webp") center 30% / cover no-repeat;
+  }
 }

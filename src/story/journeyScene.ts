@@ -841,21 +841,24 @@ export function createJourney(
 
     /* ---- callout cards + leader lines ---- */
     const pinRect = pin.getBoundingClientRect();
-    const showCards = !narrow;
+    // Cards stay on phone as a bottom strip; leader lines stay desktop-only.
+    const drawLeaders = !narrow;
+    const chapterAlpha = new Array(CHAPTERS.length).fill(0);
     cards.forEach((rt) => {
       const { def } = rt;
       const h = holds[def.chapter];
       // Same gate as chapter copy — when "(04) NSVT…" is on screen, cards are too.
       const vis = chapterVis(def.chapter, u);
-      const draw = showCards ? smooth(def.at, def.at + 0.18, vis) : 0;
-      const a = showCards ? smooth(def.at, def.at + 0.2, vis) : 0;
+      const draw = drawLeaders ? smooth(def.at, def.at + 0.18, vis) : 0;
+      const a = smooth(def.at, def.at + 0.2, vis);
       rt.alpha = a;
+      if (a > chapterAlpha[def.chapter]) chapterAlpha[def.chapter] = a;
 
       if (def.kind === "feed") {
         rt.el.style.setProperty("--fa", a.toFixed(3));
       } else {
         rt.el.style.opacity = a.toFixed(3);
-        const slide = (1 - a) * 14 * (rt.side === "right" ? 1 : -1);
+        const slide = narrow ? 0 : (1 - a) * 14 * (rt.side === "right" ? 1 : -1);
         rt.el.style.transform = `translate3d(${slide.toFixed(1)}px, 0, 0)`;
       }
       rt.el.style.visibility = a < 0.005 ? "hidden" : "visible";
@@ -892,7 +895,7 @@ export function createJourney(
         });
       }
 
-      if (rt.lead && rt.halo && rt.line && rt.ring && rt.dot && anchorWorld(def, tmp)) {
+      if (drawLeaders && rt.lead && rt.halo && rt.line && rt.ring && rt.dot && anchorWorld(def, tmp)) {
         project(tmp, px);
         const er = rt.el.getBoundingClientRect();
         const ex = (rt.side === "right" ? er.left : er.right) - pinRect.left;
@@ -913,6 +916,18 @@ export function createJourney(
         rt.lead.setAttribute("opacity", "0");
       }
     });
+
+    // Only the active chapter's strip is interactive on phone (others stack in the same slot).
+    section.querySelectorAll<HTMLElement>("[data-col]").forEach((col) => {
+      const idx = Number(col.dataset.col);
+      const on = Number.isFinite(idx) && chapterAlpha[idx] > 0.02;
+      const next = on ? "true" : "false";
+      if (col.dataset.active !== next) {
+        col.dataset.active = next;
+        if (on && narrow) col.scrollLeft = 0;
+      }
+    });
+
     if (now - sparkClock > 90) sparkClock = now;
 
     renderer.render(scene, camera);
