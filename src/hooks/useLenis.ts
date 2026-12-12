@@ -5,6 +5,9 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { usePrefersReducedMotion } from "./usePrefersReducedMotion";
 
 gsap.registerPlugin(ScrollTrigger);
+// iPhone URL/tab bar show-hide fires a vertical resize — refreshing ScrollTrigger
+// there reflows sticky pins and makes the whole page shake.
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 /** Live Lenis instance for hash scrolling / ScrollTrigger-friendly jumps. */
 let lenisInstance: Lenis | null = null;

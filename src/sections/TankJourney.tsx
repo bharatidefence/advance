@@ -133,6 +133,29 @@ export function TankJourney({ ready }: TankJourneyProps) {
     return () => mq.removeEventListener("change", sync);
   }, []);
 
+  // Lock pin height in px — iOS toolbar toggles change innerHeight and shake sticky layout.
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+    let width = window.innerWidth;
+    const lock = () => {
+      const h = Math.round(window.visualViewport?.height || window.innerHeight);
+      section.style.setProperty("--pin-h", `${Math.max(h, window.innerHeight)}px`);
+    };
+    lock();
+    const onResize = () => {
+      if (window.innerWidth === width) return;
+      width = window.innerWidth;
+      lock();
+    };
+    window.addEventListener("resize", onResize, { passive: true });
+    window.addEventListener("orientationchange", lock, { passive: true });
+    return () => {
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("orientationchange", lock);
+    };
+  }, []);
+
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
@@ -176,20 +199,6 @@ export function TankJourney({ ready }: TankJourneyProps) {
         <div className={styles.atmosphere} aria-hidden="true">
           <span className={styles.orb} />
           <span className={styles.orbSoft} />
-          {!reduced
-            ? Array.from({ length: 18 }).map((_, i) => (
-                <span
-                  key={i}
-                  className={styles.dot}
-                  style={{
-                    left: `${8 + ((i * 37) % 84)}%`,
-                    top: `${12 + ((i * 53) % 76)}%`,
-                    animationDelay: `${(i % 9) * 0.35}s`,
-                    animationDuration: `${5 + (i % 5)}s`,
-                  }}
-                />
-              ))
-            : null}
         </div>
 
         <div

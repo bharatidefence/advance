@@ -530,8 +530,12 @@ export function createJourney(
   let visH = 1;
   let layout: Layout = layoutFor(false);
   const resize = () => {
-    width = pin.clientWidth || 1;
-    height = pin.clientHeight || 1;
+    const nextW = pin.clientWidth || 1;
+    const nextH = pin.clientHeight || 1;
+    // Skip no-op resizes (iOS chrome toggles can re-fire observers).
+    if (nextW === width && nextH === height) return;
+    width = nextW;
+    height = nextH;
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     renderer.setSize(width, height, false);

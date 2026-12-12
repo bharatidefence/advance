@@ -100,8 +100,17 @@ export function Platforms() {
 
     // Journey mounts via Suspense after this effect — remeasure when #top grows
     // or Platforms pin stays stuck at the end of its scrub (blank / cut-off UI).
+    // Ignore height-only iOS toolbar resizes — those shake sticky pins.
     const journey = document.getElementById("top");
-    const ro = journey ? new ResizeObserver(() => refresh()) : null;
+    let journeyW = journey?.offsetWidth ?? 0;
+    const ro = journey
+      ? new ResizeObserver((entries) => {
+          const w = entries[0]?.contentRect.width ?? 0;
+          if (Math.abs(w - journeyW) < 1) return;
+          journeyW = w;
+          refresh();
+        })
+      : null;
     if (journey && ro) ro.observe(journey);
 
     return () => {

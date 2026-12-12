@@ -1,6 +1,8 @@
-/* Tall track the pinned scene scrolls through: hero + five chapters. */
+/* Tall track the pinned scene scrolls through: hero + five chapters.
+   Prefer lvh so iOS toolbar show/hide does not resize the sticky pin. */
 .journey {
   --pin-h: 100svh;
+  --pin-h: 100lvh;
   position: relative;
   z-index: 0;
   height: calc(var(--pin-h) * var(--journey-units, 14));
@@ -69,16 +71,6 @@
   animation: breathe 11s ease-in-out infinite reverse;
 }
 
-.dot {
-  position: absolute;
-  width: 4px;
-  height: 4px;
-  border-radius: 999px;
-  background: var(--color-ocean);
-  opacity: 0.25;
-  animation: floatDot linear infinite;
-}
-
 @keyframes breathe {
   0%,
   100% {
@@ -88,18 +80,6 @@
   50% {
     transform: scale(1.04);
     opacity: 1;
-  }
-}
-
-@keyframes floatDot {
-  0%,
-  100% {
-    transform: translateY(0);
-    opacity: 0.15;
-  }
-  50% {
-    transform: translateY(-18px);
-    opacity: 0.45;
   }
 }
 
@@ -644,7 +624,6 @@
 @media (prefers-reduced-motion: reduce) {
   .orb,
   .orbSoft,
-  .dot,
   .cue i {
     animation: none;
   }
