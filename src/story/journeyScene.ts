@@ -903,12 +903,14 @@ export function createJourney(
         rt.el.style.setProperty("--fa", a.toFixed(3));
       } else {
         rt.el.style.opacity = a.toFixed(3);
-        // Desktop: slide in from the column edge. Phone: slide in from the right
-        // so the horizontal strip entrance matches left → right scroll.
-        const slide = phone
-          ? (1 - a) * 28
-          : (1 - a) * 14 * (rt.side === "right" ? 1 : -1);
-        rt.el.style.transform = `translate3d(${slide.toFixed(1)}px, 0, 0)`;
+        // Desktop: gentle slide from the column edge.
+        // Phone: opacity only — horizontal slide + scrollLeft reset caused a left-edge snap.
+        if (phone) {
+          rt.el.style.transform = "";
+        } else {
+          const slide = (1 - a) * 14 * (rt.side === "right" ? 1 : -1);
+          rt.el.style.transform = `translate3d(${slide.toFixed(1)}px, 0, 0)`;
+        }
       }
       rt.el.style.visibility = a < 0.005 ? "hidden" : "visible";
       if (a < 0.005 && draw < 0.003) {
@@ -952,15 +954,20 @@ export function createJourney(
       const idx = Number(col.dataset.col);
       const on = Number.isFinite(idx) && chapterAlpha[idx] > 0.02;
       const next = on ? "true" : "false";
+      const justOn = col.dataset.active !== next && on;
       if (col.dataset.active !== next) {
         col.dataset.active = next;
-        if (on && phone) col.scrollLeft = 0;
+        // Reset strip once when a chapter opens — not every frame (avoids jitter).
+        if (justOn && phone) col.scrollLeft = 0;
       }
-      if (phone && on && updateLeaders) {
+      if (phone && on) {
         const ch = chapterEls[idx];
         if (ch) {
-          const top = `${Math.max(88, Math.round(ch.getBoundingClientRect().bottom - pinRect.top + 14))}px`;
-          if (col.style.top !== top) col.style.top = top;
+          // Lock strip top when the chapter first opens; don't chase the fading copy box.
+          if (justOn || !col.style.top) {
+            const top = `${Math.max(88, Math.round(ch.getBoundingClientRect().bottom - pinRect.top + 14))}px`;
+            col.style.top = top;
+          }
         }
       } else if (!phone && col.style.top) {
         col.style.top = "";

@@ -1115,7 +1115,7 @@
     width: 100%;
     height: auto;
     max-height: none;
-    padding: 0 0 0 max(var(--gutter), 1rem);
+    padding: 0 0 0 max(1.25rem, var(--gutter), calc(env(safe-area-inset-left, 0px) + 1rem));
     flex-direction: row;
     align-items: stretch;
     justify-content: flex-start;
@@ -1123,9 +1123,10 @@
     overflow-x: auto;
     overflow-y: hidden;
     scroll-snap-type: x mandatory;
-    scroll-padding-inline: max(var(--gutter), 1rem);
+    scroll-padding-inline: max(1.25rem, var(--gutter));
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-x: contain;
+    touch-action: pan-x pan-y;
     scrollbar-width: none;
     /* Leave a clear peek of the next card on the right */
     mask-image: linear-gradient(
@@ -1163,6 +1164,9 @@
     scroll-snap-align: start;
     background: rgba(255, 255, 255, 0.97);
     box-shadow: 0 8px 22px rgba(17, 17, 17, 0.08);
+    /* Opacity-only entrance on phone — avoid transform layer snap */
+    will-change: opacity;
+    transform: none;
   }
 
   .col > :last-child {

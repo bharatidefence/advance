@@ -188,6 +188,10 @@
     overflow-y: hidden;
     /* Let vertical swipes pass through to the page */
     touch-action: pan-x pan-y;
+    /* Inset the strip itself so the first card never kisses the screen edge */
+    padding-left: max(1.5rem, calc(env(safe-area-inset-left, 0px) + 1.25rem));
+    padding-right: max(1rem, var(--gutter));
+    box-sizing: border-box;
   }
 
   .headline {
@@ -203,8 +207,7 @@
 
   .track {
     padding-block: 0.15rem;
-    /* Clear left inset so T-72 is not glued to the screen edge */
-    padding-inline-start: max(1.35rem, calc(var(--gutter) + 0.35rem), env(safe-area-inset-left, 0px) + 1.25rem);
+    padding-inline-start: 0;
     padding-inline-end: max(var(--gutter), 18vw);
   }
 
